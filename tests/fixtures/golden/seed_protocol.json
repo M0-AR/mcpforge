@@ -1,0 +1,1212 @@
+[
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "server/discover",
+      "params": {}
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "resultType": "complete",
+        "supportedVersions": [
+          "2026-07-28",
+          "2025-11-25",
+          "2025-06-18",
+          "2025-03-26",
+          "2024-11-05"
+        ],
+        "capabilities": {
+          "tools": {
+            "listChanged": false
+          }
+        },
+        "ttlMs": 300000,
+        "cacheScope": "public",
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        },
+        "instructions": "Seed Supply API exposes 13 OpenAPI operation(s) as tools. Inspect tool schemas before calling. Read-only tools are marked with readOnlyHint; POST, PUT, PATCH and DELETE tools may change upstream state."
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/call",
+      "params": {
+        "name": "health_check",
+        "arguments": {}
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"status\": \"ok\",\n  \"seed\": 20260728,\n  \"service\": \"seed-supply\",\n  \"generated_at\": \"2026-07-28T00:00:00Z\"\n}"
+          }
+        ],
+        "isError": false,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        },
+        "structuredContent": {
+          "status": "ok",
+          "seed": 20260728,
+          "service": "seed-supply",
+          "generated_at": "2026-07-28T00:00:00Z"
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "tools/call",
+      "params": {
+        "name": "list_users",
+        "arguments": {
+          "limit": 2,
+          "offset": 22
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"items\": [\n    {\n      \"id\": \"usr_0023\",\n      \"name\": \"Priya Sharma\",\n      \"email\": \"user0023@seed.example.test\",\n      \"role\": \"editor\",\n      \"active\": true,\n      \"tags\": [\n        \"beta\",\n        \"legacy\",\n        \"partner\"\n      ],\n      \"locale\": \"zh_CN\",\n      \"created_at\": \"2026-01-07T17:59:00Z\",\n      \"profile\": {\n        \"timezone\": \"UTC\",\n        \"marketing_opt_in\": false\n      }\n    },\n    {\n      \"id\": \"usr_0024\",\n      \"name\": \"Mateo Silva\",\n      \"email\": \"user0024@seed.example.test\",\n      \"role\": \"viewer\",\n      \"active\": true,\n      \"tags\": [],\n      \"locale\": \"ar_SA\",\n      \"created_at\": \"2026-01-08T00:12:00Z\",\n      \"profile\": {\n        \"timezone\": \"Europe/Berlin\",\n        \"marketing_opt_in\": false\n      }\n    }\n  ],\n  \"total\": 24,\n  \"limit\": 2,\n  \"offset\": 22,\n  \"next_offset\": null\n}"
+          }
+        ],
+        "isError": false,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        },
+        "structuredContent": {
+          "items": [
+            {
+              "id": "usr_0023",
+              "name": "Priya Sharma",
+              "email": "user0023@seed.example.test",
+              "role": "editor",
+              "active": true,
+              "tags": [
+                "beta",
+                "legacy",
+                "partner"
+              ],
+              "locale": "zh_CN",
+              "created_at": "2026-01-07T17:59:00Z",
+              "profile": {
+                "timezone": "UTC",
+                "marketing_opt_in": false
+              }
+            },
+            {
+              "id": "usr_0024",
+              "name": "Mateo Silva",
+              "email": "user0024@seed.example.test",
+              "role": "viewer",
+              "active": true,
+              "tags": [],
+              "locale": "ar_SA",
+              "created_at": "2026-01-08T00:12:00Z",
+              "profile": {
+                "timezone": "Europe/Berlin",
+                "marketing_opt_in": false
+              }
+            }
+          ],
+          "total": 24,
+          "limit": 2,
+          "offset": 22,
+          "next_offset": null
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "method": "tools/call",
+      "params": {
+        "name": "list_users",
+        "arguments": {
+          "role": "viewer",
+          "active": true,
+          "limit": 3
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"items\": [\n    {\n      \"id\": \"usr_0003\",\n      \"name\": \"Alan Turing\",\n      \"email\": \"user0003@seed.example.test\",\n      \"role\": \"viewer\",\n      \"active\": true,\n      \"tags\": [\n        \"beta\",\n        \"partner\",\n        \"vip\"\n      ],\n      \"locale\": \"zh_CN\",\n      \"created_at\": \"2026-01-01T21:39:00Z\",\n      \"profile\": {\n        \"timezone\": \"Europe/Berlin\",\n        \"marketing_opt_in\": false\n      }\n    },\n    {\n      \"id\": \"usr_0006\",\n      \"name\": \"Margaret Hamilton\",\n      \"email\": \"user0006@seed.example.test\",\n      \"role\": \"viewer\",\n      \"active\": true,\n      \"tags\": [\n        \"legacy\",\n        \"partner\"\n      ],\n      \"locale\": \"es_ES\",\n      \"created_at\": \"2026-01-02T18:18:00Z\",\n      \"profile\": {\n        \"timezone\": \"Europe/Berlin\",\n        \"marketing_opt_in\": false\n      }\n    },\n    {\n      \"id\": \"usr_0009\",\n      \"name\": \"Donald Knuth\",\n      \"email\": \"user0009@seed.example.test\",\n      \"role\": \"viewer\",\n      \"active\": true,\n      \"tags\": [\n        \"partner\"\n      ],\n      \"locale\": \"pt_BR\",\n      \"created_at\": \"2026-01-03T15:57:00Z\",\n      \"profile\": {\n        \"timezone\": \"Europe/Berlin\",\n        \"marketing_opt_in\": false\n      }\n    }\n  ],\n  \"total\": 7,\n  \"limit\": 3,\n  \"offset\": 0,\n  \"next_offset\": 3\n}"
+          }
+        ],
+        "isError": false,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        },
+        "structuredContent": {
+          "items": [
+            {
+              "id": "usr_0003",
+              "name": "Alan Turing",
+              "email": "user0003@seed.example.test",
+              "role": "viewer",
+              "active": true,
+              "tags": [
+                "beta",
+                "partner",
+                "vip"
+              ],
+              "locale": "zh_CN",
+              "created_at": "2026-01-01T21:39:00Z",
+              "profile": {
+                "timezone": "Europe/Berlin",
+                "marketing_opt_in": false
+              }
+            },
+            {
+              "id": "usr_0006",
+              "name": "Margaret Hamilton",
+              "email": "user0006@seed.example.test",
+              "role": "viewer",
+              "active": true,
+              "tags": [
+                "legacy",
+                "partner"
+              ],
+              "locale": "es_ES",
+              "created_at": "2026-01-02T18:18:00Z",
+              "profile": {
+                "timezone": "Europe/Berlin",
+                "marketing_opt_in": false
+              }
+            },
+            {
+              "id": "usr_0009",
+              "name": "Donald Knuth",
+              "email": "user0009@seed.example.test",
+              "role": "viewer",
+              "active": true,
+              "tags": [
+                "partner"
+              ],
+              "locale": "pt_BR",
+              "created_at": "2026-01-03T15:57:00Z",
+              "profile": {
+                "timezone": "Europe/Berlin",
+                "marketing_opt_in": false
+              }
+            }
+          ],
+          "total": 7,
+          "limit": 3,
+          "offset": 0,
+          "next_offset": 3
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "method": "tools/call",
+      "params": {
+        "name": "list_products",
+        "arguments": {
+          "q": "茶筅"
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"items\": [\n    {\n      \"id\": \"prd_0011\",\n      \"sku\": \"SKU-OFF-0011\",\n      \"name\": \"茶筅 Gift Set\",\n      \"category\": \"office\",\n      \"price_cents\": 28895,\n      \"stock\": 105,\n      \"active\": true,\n      \"tags\": [\n        \"limited\",\n        \"new\"\n      ],\n      \"attributes\": {\n        \"color\": \"silver\",\n        \"weight_grams\": 795,\n        \"warranty_months\": 6,\n        \"fragile\": false\n      },\n      \"created_at\": \"2026-01-02T09:07:00Z\"\n    }\n  ],\n  \"total\": 1,\n  \"limit\": 10,\n  \"offset\": 0,\n  \"next_offset\": null\n}"
+          }
+        ],
+        "isError": false,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        },
+        "structuredContent": {
+          "items": [
+            {
+              "id": "prd_0011",
+              "sku": "SKU-OFF-0011",
+              "name": "茶筅 Gift Set",
+              "category": "office",
+              "price_cents": 28895,
+              "stock": 105,
+              "active": true,
+              "tags": [
+                "limited",
+                "new"
+              ],
+              "attributes": {
+                "color": "silver",
+                "weight_grams": 795,
+                "warranty_months": 6,
+                "fragile": false
+              },
+              "created_at": "2026-01-02T09:07:00Z"
+            }
+          ],
+          "total": 1,
+          "limit": 10,
+          "offset": 0,
+          "next_offset": null
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "method": "tools/call",
+      "params": {
+        "name": "list_products",
+        "arguments": {
+          "category": "kitchen",
+          "min_price_cents": 10000,
+          "max_price_cents": 30000,
+          "in_stock": true,
+          "limit": 3,
+          "offset": 1
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"items\": [\n    {\n      \"id\": \"prd_0021\",\n      \"sku\": \"SKU-KIT-0021\",\n      \"name\": \"Indigo Sensor 0021\",\n      \"category\": \"kitchen\",\n      \"price_cents\": 23247,\n      \"stock\": 43,\n      \"active\": true,\n      \"tags\": [],\n      \"attributes\": {\n        \"color\": \"green\",\n        \"weight_grams\": 2830,\n        \"warranty_months\": 24,\n        \"fragile\": false\n      },\n      \"created_at\": \"2026-01-03T15:57:00Z\"\n    },\n    {\n      \"id\": \"prd_0027\",\n      \"sku\": \"SKU-KIT-0027\",\n      \"name\": \"Cedar Pack 0027\",\n      \"category\": \"kitchen\",\n      \"price_cents\": 25059,\n      \"stock\": 109,\n      \"active\": true,\n      \"tags\": [],\n      \"attributes\": {\n        \"color\": \"green\",\n        \"weight_grams\": 1088,\n        \"warranty_months\": 6,\n        \"fragile\": false\n      },\n      \"created_at\": \"2026-01-04T09:39:00Z\"\n    },\n    {\n      \"id\": \"prd_0033\",\n      \"sku\": \"SKU-KIT-0033\",\n      \"name\": \"Indigo Sensor 0033\",\n      \"category\": \"kitchen\",\n      \"price_cents\": 22163,\n      \"stock\": 70,\n      \"active\": true,\n      \"tags\": [],\n      \"attributes\": {\n        \"color\": \"green\",\n        \"weight_grams\": 4154,\n        \"warranty_months\": 24,\n        \"fragile\": false\n      },\n      \"created_at\": \"2026-01-05T03:21:00Z\"\n    }\n  ],\n  \"total\": 4,\n  \"limit\": 3,\n  \"offset\": 1,\n  \"next_offset\": null\n}"
+          }
+        ],
+        "isError": false,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        },
+        "structuredContent": {
+          "items": [
+            {
+              "id": "prd_0021",
+              "sku": "SKU-KIT-0021",
+              "name": "Indigo Sensor 0021",
+              "category": "kitchen",
+              "price_cents": 23247,
+              "stock": 43,
+              "active": true,
+              "tags": [],
+              "attributes": {
+                "color": "green",
+                "weight_grams": 2830,
+                "warranty_months": 24,
+                "fragile": false
+              },
+              "created_at": "2026-01-03T15:57:00Z"
+            },
+            {
+              "id": "prd_0027",
+              "sku": "SKU-KIT-0027",
+              "name": "Cedar Pack 0027",
+              "category": "kitchen",
+              "price_cents": 25059,
+              "stock": 109,
+              "active": true,
+              "tags": [],
+              "attributes": {
+                "color": "green",
+                "weight_grams": 1088,
+                "warranty_months": 6,
+                "fragile": false
+              },
+              "created_at": "2026-01-04T09:39:00Z"
+            },
+            {
+              "id": "prd_0033",
+              "sku": "SKU-KIT-0033",
+              "name": "Indigo Sensor 0033",
+              "category": "kitchen",
+              "price_cents": 22163,
+              "stock": 70,
+              "active": true,
+              "tags": [],
+              "attributes": {
+                "color": "green",
+                "weight_grams": 4154,
+                "warranty_months": 24,
+                "fragile": false
+              },
+              "created_at": "2026-01-05T03:21:00Z"
+            }
+          ],
+          "total": 4,
+          "limit": 3,
+          "offset": 1,
+          "next_offset": null
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "method": "tools/call",
+      "params": {
+        "name": "list_orders",
+        "arguments": {
+          "user_id": "usr_0009",
+          "status": "pending",
+          "limit": 2
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"items\": [],\n  \"total\": 0,\n  \"limit\": 2,\n  \"offset\": 0,\n  \"next_offset\": null\n}"
+          }
+        ],
+        "isError": false,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        },
+        "structuredContent": {
+          "items": [],
+          "total": 0,
+          "limit": 2,
+          "offset": 0,
+          "next_offset": null
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "method": "tools/call",
+      "params": {
+        "name": "get_user",
+        "arguments": {
+          "user_id": "usr_0007"
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"id\": \"usr_0007\",\n  \"name\": \"Ken Thompson\",\n  \"email\": \"user0007@seed.example.test\",\n  \"role\": \"admin\",\n  \"active\": false,\n  \"tags\": [\n    \"legacy\",\n    \"newsletter\",\n    \"vip\"\n  ],\n  \"locale\": \"ja_JP\",\n  \"created_at\": \"2026-01-03T01:31:00Z\",\n  \"profile\": {\n    \"timezone\": \"UTC\",\n    \"marketing_opt_in\": false\n  }\n}"
+          }
+        ],
+        "isError": false,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        },
+        "structuredContent": {
+          "id": "usr_0007",
+          "name": "Ken Thompson",
+          "email": "user0007@seed.example.test",
+          "role": "admin",
+          "active": false,
+          "tags": [
+            "legacy",
+            "newsletter",
+            "vip"
+          ],
+          "locale": "ja_JP",
+          "created_at": "2026-01-03T01:31:00Z",
+          "profile": {
+            "timezone": "UTC",
+            "marketing_opt_in": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "method": "tools/call",
+      "params": {
+        "name": "get_product",
+        "arguments": {
+          "product_id": "prd_0031"
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"id\": \"prd_0031\",\n  \"sku\": \"SKU-ELE-0031\",\n  \"name\": \"Grove Stool 0031\",\n  \"category\": \"electronics\",\n  \"price_cents\": 46365,\n  \"stock\": 69,\n  \"active\": false,\n  \"tags\": [\n    \"new\"\n  ],\n  \"attributes\": {\n    \"color\": \"black\",\n    \"weight_grams\": 843,\n    \"warranty_months\": 6,\n    \"fragile\": false\n  },\n  \"created_at\": \"2026-01-04T21:47:00Z\"\n}"
+          }
+        ],
+        "isError": false,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        },
+        "structuredContent": {
+          "id": "prd_0031",
+          "sku": "SKU-ELE-0031",
+          "name": "Grove Stool 0031",
+          "category": "electronics",
+          "price_cents": 46365,
+          "stock": 69,
+          "active": false,
+          "tags": [
+            "new"
+          ],
+          "attributes": {
+            "color": "black",
+            "weight_grams": 843,
+            "warranty_months": 6,
+            "fragile": false
+          },
+          "created_at": "2026-01-04T21:47:00Z"
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 10,
+      "method": "tools/call",
+      "params": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ord_0009"
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 10,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"id\": \"ord_0009\",\n  \"user_id\": \"usr_0009\",\n  \"items\": [\n    {\n      \"product_id\": \"prd_0047\",\n      \"quantity\": 2,\n      \"unit_price_cents\": 49091\n    }\n  ],\n  \"status\": \"delivered\",\n  \"total_cents\": 98182,\n  \"coupon_code\": \"SAVE10\",\n  \"placed_at\": \"2026-02-01T21:03:00Z\"\n}"
+          }
+        ],
+        "isError": false,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        },
+        "structuredContent": {
+          "id": "ord_0009",
+          "user_id": "usr_0009",
+          "items": [
+            {
+              "product_id": "prd_0047",
+              "quantity": 2,
+              "unit_price_cents": 49091
+            }
+          ],
+          "status": "delivered",
+          "total_cents": 98182,
+          "coupon_code": "SAVE10",
+          "placed_at": "2026-02-01T21:03:00Z"
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 11,
+      "method": "tools/call",
+      "params": {
+        "name": "get_user",
+        "arguments": {
+          "user_id": "usr_9999"
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 11,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "Upstream API returned HTTP 404 Not Found.\n{\"error\":\"user not found\"}"
+          }
+        ],
+        "isError": true,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 12,
+      "method": "tools/call",
+      "params": {
+        "name": "list_orders",
+        "arguments": {
+          "status": "bogus"
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 12,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "Invalid arguments for tool 'list_orders':\n- $.status: must be one of ['pending', 'paid', 'shipped', 'delivered', 'cancelled']"
+          }
+        ],
+        "isError": true,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 13,
+      "method": "tools/call",
+      "params": {
+        "name": "create_user",
+        "arguments": {
+          "body": {
+            "name": "Zoë Golden",
+            "email": "golden@example.test",
+            "role": "editor",
+            "tags": [
+              "vip",
+              "beta"
+            ]
+          }
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 13,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"id\": \"usr_0025\",\n  \"name\": \"Zoë Golden\",\n  \"email\": \"golden@example.test\",\n  \"role\": \"editor\",\n  \"active\": true,\n  \"tags\": [\n    \"vip\",\n    \"beta\"\n  ],\n  \"locale\": \"en_US\",\n  \"created_at\": \"2026-07-28T12:00:00Z\",\n  \"profile\": {\n    \"timezone\": \"UTC\",\n    \"marketing_opt_in\": false\n  }\n}"
+          }
+        ],
+        "isError": false,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        },
+        "structuredContent": {
+          "id": "usr_0025",
+          "name": "Zoë Golden",
+          "email": "golden@example.test",
+          "role": "editor",
+          "active": true,
+          "tags": [
+            "vip",
+            "beta"
+          ],
+          "locale": "en_US",
+          "created_at": "2026-07-28T12:00:00Z",
+          "profile": {
+            "timezone": "UTC",
+            "marketing_opt_in": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 14,
+      "method": "tools/call",
+      "params": {
+        "name": "create_user",
+        "arguments": {
+          "body": {
+            "name": "Duplicate",
+            "email": "golden@example.test",
+            "role": "editor"
+          }
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 14,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "Upstream API returned HTTP 409 Conflict.\n{\"error\":\"email already exists\"}"
+          }
+        ],
+        "isError": true,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 15,
+      "method": "tools/call",
+      "params": {
+        "name": "update_user",
+        "arguments": {
+          "user_id": "usr_0025",
+          "body": {
+            "role": "viewer",
+            "active": false
+          }
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 15,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"id\": \"usr_0025\",\n  \"name\": \"Zoë Golden\",\n  \"email\": \"golden@example.test\",\n  \"role\": \"viewer\",\n  \"active\": false,\n  \"tags\": [\n    \"vip\",\n    \"beta\"\n  ],\n  \"locale\": \"en_US\",\n  \"created_at\": \"2026-07-28T12:00:00Z\",\n  \"profile\": {\n    \"timezone\": \"UTC\",\n    \"marketing_opt_in\": false\n  }\n}"
+          }
+        ],
+        "isError": false,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        },
+        "structuredContent": {
+          "id": "usr_0025",
+          "name": "Zoë Golden",
+          "email": "golden@example.test",
+          "role": "viewer",
+          "active": false,
+          "tags": [
+            "vip",
+            "beta"
+          ],
+          "locale": "en_US",
+          "created_at": "2026-07-28T12:00:00Z",
+          "profile": {
+            "timezone": "UTC",
+            "marketing_opt_in": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 16,
+      "method": "tools/call",
+      "params": {
+        "name": "create_product",
+        "arguments": {
+          "body": {
+            "sku": "SKU-GOLD-0001",
+            "name": "Golden 茶筅",
+            "category": "kitchen",
+            "price_cents": 2500,
+            "stock": 9,
+            "tags": [
+              "new"
+            ]
+          }
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 16,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"id\": \"prd_0049\",\n  \"sku\": \"SKU-GOLD-0001\",\n  \"name\": \"Golden 茶筅\",\n  \"category\": \"kitchen\",\n  \"price_cents\": 2500,\n  \"stock\": 9,\n  \"active\": true,\n  \"tags\": [\n    \"new\"\n  ],\n  \"attributes\": {\n    \"color\": \"black\",\n    \"weight_grams\": 0,\n    \"warranty_months\": 0,\n    \"fragile\": false\n  },\n  \"created_at\": \"2026-07-28T12:00:00Z\"\n}"
+          }
+        ],
+        "isError": false,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        },
+        "structuredContent": {
+          "id": "prd_0049",
+          "sku": "SKU-GOLD-0001",
+          "name": "Golden 茶筅",
+          "category": "kitchen",
+          "price_cents": 2500,
+          "stock": 9,
+          "active": true,
+          "tags": [
+            "new"
+          ],
+          "attributes": {
+            "color": "black",
+            "weight_grams": 0,
+            "warranty_months": 0,
+            "fragile": false
+          },
+          "created_at": "2026-07-28T12:00:00Z"
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 17,
+      "method": "tools/call",
+      "params": {
+        "name": "create_order",
+        "arguments": {
+          "body": {
+            "user_id": "usr_0025",
+            "items": [
+              {
+                "product_id": "prd_0001",
+                "quantity": 2
+              },
+              {
+                "product_id": "prd_0004",
+                "quantity": 1
+              }
+            ],
+            "coupon_code": "SAVE10"
+          }
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 17,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"id\": \"ord_0073\",\n  \"user_id\": \"usr_0025\",\n  \"items\": [\n    {\n      \"product_id\": \"prd_0001\",\n      \"quantity\": 2,\n      \"unit_price_cents\": 33648\n    },\n    {\n      \"product_id\": \"prd_0004\",\n      \"quantity\": 1,\n      \"unit_price_cents\": 23578\n    }\n  ],\n  \"status\": \"pending\",\n  \"total_cents\": 90874,\n  \"coupon_code\": \"SAVE10\",\n  \"placed_at\": \"2026-07-28T12:00:00Z\"\n}"
+          }
+        ],
+        "isError": false,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        },
+        "structuredContent": {
+          "id": "ord_0073",
+          "user_id": "usr_0025",
+          "items": [
+            {
+              "product_id": "prd_0001",
+              "quantity": 2,
+              "unit_price_cents": 33648
+            },
+            {
+              "product_id": "prd_0004",
+              "quantity": 1,
+              "unit_price_cents": 23578
+            }
+          ],
+          "status": "pending",
+          "total_cents": 90874,
+          "coupon_code": "SAVE10",
+          "placed_at": "2026-07-28T12:00:00Z"
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 18,
+      "method": "tools/call",
+      "params": {
+        "name": "get_product",
+        "arguments": {
+          "product_id": "prd_0001"
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 18,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"id\": \"prd_0001\",\n  \"sku\": \"SKU-ELE-0001\",\n  \"name\": \"Aurora Speaker 0001\",\n  \"category\": \"electronics\",\n  \"price_cents\": 33648,\n  \"stock\": 26,\n  \"active\": true,\n  \"tags\": [\n    \"sale\"\n  ],\n  \"attributes\": {\n    \"color\": \"black\",\n    \"weight_grams\": 1079,\n    \"warranty_months\": 24,\n    \"fragile\": false\n  },\n  \"created_at\": \"2026-01-01T03:17:00Z\"\n}"
+          }
+        ],
+        "isError": false,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        },
+        "structuredContent": {
+          "id": "prd_0001",
+          "sku": "SKU-ELE-0001",
+          "name": "Aurora Speaker 0001",
+          "category": "electronics",
+          "price_cents": 33648,
+          "stock": 26,
+          "active": true,
+          "tags": [
+            "sale"
+          ],
+          "attributes": {
+            "color": "black",
+            "weight_grams": 1079,
+            "warranty_months": 24,
+            "fragile": false
+          },
+          "created_at": "2026-01-01T03:17:00Z"
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 19,
+      "method": "tools/call",
+      "params": {
+        "name": "cancel_order",
+        "arguments": {
+          "order_id": "ord_0073"
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 19,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"id\": \"ord_0073\",\n  \"user_id\": \"usr_0025\",\n  \"items\": [\n    {\n      \"product_id\": \"prd_0001\",\n      \"quantity\": 2,\n      \"unit_price_cents\": 33648\n    },\n    {\n      \"product_id\": \"prd_0004\",\n      \"quantity\": 1,\n      \"unit_price_cents\": 23578\n    }\n  ],\n  \"status\": \"cancelled\",\n  \"total_cents\": 90874,\n  \"coupon_code\": \"SAVE10\",\n  \"placed_at\": \"2026-07-28T12:00:00Z\"\n}"
+          }
+        ],
+        "isError": false,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        },
+        "structuredContent": {
+          "id": "ord_0073",
+          "user_id": "usr_0025",
+          "items": [
+            {
+              "product_id": "prd_0001",
+              "quantity": 2,
+              "unit_price_cents": 33648
+            },
+            {
+              "product_id": "prd_0004",
+              "quantity": 1,
+              "unit_price_cents": 23578
+            }
+          ],
+          "status": "cancelled",
+          "total_cents": 90874,
+          "coupon_code": "SAVE10",
+          "placed_at": "2026-07-28T12:00:00Z"
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 20,
+      "method": "tools/call",
+      "params": {
+        "name": "get_product",
+        "arguments": {
+          "product_id": "prd_0001"
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 20,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"id\": \"prd_0001\",\n  \"sku\": \"SKU-ELE-0001\",\n  \"name\": \"Aurora Speaker 0001\",\n  \"category\": \"electronics\",\n  \"price_cents\": 33648,\n  \"stock\": 28,\n  \"active\": true,\n  \"tags\": [\n    \"sale\"\n  ],\n  \"attributes\": {\n    \"color\": \"black\",\n    \"weight_grams\": 1079,\n    \"warranty_months\": 24,\n    \"fragile\": false\n  },\n  \"created_at\": \"2026-01-01T03:17:00Z\"\n}"
+          }
+        ],
+        "isError": false,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        },
+        "structuredContent": {
+          "id": "prd_0001",
+          "sku": "SKU-ELE-0001",
+          "name": "Aurora Speaker 0001",
+          "category": "electronics",
+          "price_cents": 33648,
+          "stock": 28,
+          "active": true,
+          "tags": [
+            "sale"
+          ],
+          "attributes": {
+            "color": "black",
+            "weight_grams": 1079,
+            "warranty_months": 24,
+            "fragile": false
+          },
+          "created_at": "2026-01-01T03:17:00Z"
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 21,
+      "method": "tools/call",
+      "params": {
+        "name": "get_order",
+        "arguments": {
+          "order_id": "ord_0073"
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 21,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"id\": \"ord_0073\",\n  \"user_id\": \"usr_0025\",\n  \"items\": [\n    {\n      \"product_id\": \"prd_0001\",\n      \"quantity\": 2,\n      \"unit_price_cents\": 33648\n    },\n    {\n      \"product_id\": \"prd_0004\",\n      \"quantity\": 1,\n      \"unit_price_cents\": 23578\n    }\n  ],\n  \"status\": \"cancelled\",\n  \"total_cents\": 90874,\n  \"coupon_code\": \"SAVE10\",\n  \"placed_at\": \"2026-07-28T12:00:00Z\"\n}"
+          }
+        ],
+        "isError": false,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        },
+        "structuredContent": {
+          "id": "ord_0073",
+          "user_id": "usr_0025",
+          "items": [
+            {
+              "product_id": "prd_0001",
+              "quantity": 2,
+              "unit_price_cents": 33648
+            },
+            {
+              "product_id": "prd_0004",
+              "quantity": 1,
+              "unit_price_cents": 23578
+            }
+          ],
+          "status": "cancelled",
+          "total_cents": 90874,
+          "coupon_code": "SAVE10",
+          "placed_at": "2026-07-28T12:00:00Z"
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 22,
+      "method": "tools/call",
+      "params": {
+        "name": "delete_user",
+        "arguments": {
+          "user_id": "usr_0025"
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 22,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "(empty response)"
+          }
+        ],
+        "isError": false,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        }
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 23,
+      "method": "tools/call",
+      "params": {
+        "name": "get_user",
+        "arguments": {
+          "user_id": "usr_0025"
+        }
+      }
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 23,
+      "result": {
+        "resultType": "complete",
+        "content": [
+          {
+            "type": "text",
+            "text": "Upstream API returned HTTP 404 Not Found.\n{\"error\":\"user not found\"}"
+          }
+        ],
+        "isError": true,
+        "_meta": {
+          "io.modelcontextprotocol/serverInfo": {
+            "name": "seed-supply-api",
+            "version": "1.0.0"
+          }
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,162 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Widgets API",
+    "version": "1.0.0",
+    "description": "Example API used by mcpforge tests and demos."
+  },
+  "servers": [
+    { "url": "https://api.example.com/v1" }
+  ],
+  "paths": {
+    "/widgets": {
+      "get": {
+        "operationId": "listWidgets",
+        "summary": "List widgets",
+        "description": "Returns widgets ordered by creation time. Use limit to keep responses small.",
+        "tags": ["widgets"],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of widgets to return",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 }
+          },
+          {
+            "name": "color",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["red", "green", "blue"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Widget page",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/WidgetList" } }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createWidget",
+        "summary": "Create a widget",
+        "tags": ["widgets"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/WidgetInput" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Widget created",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Widget" } }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      }
+    },
+    "/widgets/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Widget identifier",
+          "schema": { "type": "string", "minLength": 1 }
+        }
+      ],
+      "get": {
+        "operationId": "getWidget",
+        "summary": "Get one widget",
+        "tags": ["widgets"],
+        "responses": {
+          "200": {
+            "description": "Widget",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Widget" } }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateWidget",
+        "summary": "Replace a widget",
+        "tags": ["widgets"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/WidgetInput" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated widget",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Widget" } }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteWidget",
+        "summary": "Delete a widget",
+        "tags": ["widgets"],
+        "responses": {
+          "204": { "description": "Widget deleted" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Widget": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "color": { "type": "string" }
+        }
+      },
+      "WidgetInput": {
+        "type": "object",
+        "required": ["name"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "description": "Display name of the widget" },
+          "color": { "type": "string", "enum": ["red", "green", "blue"] }
+        }
+      },
+      "WidgetList": {
+        "type": "object",
+        "required": ["widgets"],
+        "properties": {
+          "widgets": { "type": "array", "items": { "$ref": "#/components/schemas/Widget" } }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": { "type": "string" }
+        }
+      }
+    }
+  }
+}

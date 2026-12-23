@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audit Trail · mcpforge live demo</title>
+  <meta name="description" content="Inspect, verify and tamper with a real hash-chained MCP tool-call audit log.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body class="demo-body" data-page="audit">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell" id="appShell">
+    <div class="nav-scrim" data-nav-close></div>
+    <aside class="app-sidebar" id="appSidebar" aria-label="Product screens">
+      <a class="brand" href="../preview.html" target="_top" aria-label="mcpforge showcase">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5 12 4l7 3.5v9L12 20l-7-3.5z"/><path d="m5 7.5 7 4 7-4M12 11.5V20"/></svg></span>
+        <span><span class="brand-name">mcpforge</span><span class="brand-sub">Live product tour</span></span>
+      </a>
+      <div>
+        <p class="side-label">Workspace</p>
+        <nav class="side-nav" aria-label="Screens">
+          <a class="side-link" data-page="studio" href="studio.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 5l-3 14"/></svg>Spec Studio <kbd>01</kbd></a>
+          <a class="side-link" data-page="catalog" href="catalog.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Tool Explorer <kbd>02</kbd></a>
+          <a class="side-link" data-page="doctor" href="doctor.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Review Doctor <kbd>03</kbd></a>
+          <a class="side-link" data-page="console" href="console.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>Protocol Console <kbd>04</kbd></a>
+          <a class="side-link" data-page="audit" href="audit.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.4 2.8 8.2 7 10 4.2-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Audit Trail <kbd>05</kbd></a>
+        </nav>
+      </div>
+      <div class="sidebar-card">
+        <strong>Tamper-evident by construction</strong>
+        <p>Each <code>tools/call</code> appends a SHA-256 hash link. Change one field in the middle and every later link fails verification.</p>
+        <a href="../preview.html" target="_top">Back to the showcase →</a>
+      </div>
+    </aside>
+    <div class="app-main">
+      <header class="app-topbar">
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-controls="appSidebar" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="topbar-heading">
+          <span class="topbar-kicker">Screen 05 · Prove</span>
+          <h1 class="topbar-title">Audit Trail</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="status-pill is-loading" id="engineStatus" role="status" aria-live="polite"><span class="dot"></span><span data-engine-label>Starting Python engine…</span></span>
+        </div>
+      </header>
+      <main class="app-content" id="main">
+        <div class="page-lead">
+          <div>
+            <span class="eyebrow">Hash-chained evidence</span>
+            <h2>Every tool call leaves a verifiable receipt.</h2>
+            <p>Inspect the real audit log written by <code>mcpforge.audit.AuditLog</code>. Run calls, verify the chain, tamper with one entry in the middle, and watch verification catch it.</p>
+          </div>
+          <span class="chip" id="auditChip">Waiting for engine…</span>
+        </div>
+
+        <section class="card card-pad" aria-labelledby="chainTitle">
+          <div class="audit-controls">
+            <button class="btn btn-primary btn-sm" id="verifyBtn" type="button" disabled>Verify chain</button>
+            <button class="btn btn-sm" id="sampleBtn" type="button" disabled>Run sample traffic</button>
+            <button class="btn btn-sm btn-danger" id="tamperBtn" type="button" disabled>Tamper middle entry</button>
+            <button class="btn btn-sm" id="restoreBtn" type="button" disabled>Restore</button>
+            <button class="btn btn-sm btn-ghost" id="resetBtn" type="button" disabled>Reset log</button>
+            <label class="switch" for="hmacToggle" title="Resets the log and re-runs sample calls when changed">
+              <input type="checkbox" id="hmacToggle" disabled>
+              <span>HMAC-SHA256 keyed log</span>
+            </label>
+          </div>
+
+          <div class="verify-box level-pass" id="verifyBox" role="status" aria-live="polite">
+            <div class="scenario-icon" id="verifyIcon" aria-hidden="true">✓</div>
+            <div style="min-width:0">
+              <strong id="verifyTitle">Checking the chain…</strong>
+              <p id="verifySummary">The Python verifier is reading the append-only log.</p>
+              <ul id="verifyErrors" hidden></ul>
+            </div>
+          </div>
+
+          <div class="response-meta" id="auditMeta" style="margin-bottom:11px">
+            <span class="chip">Loading…</span>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+            <h3 class="card-title" id="chainTitle" style="margin:0">Append-only chain</h3>
+            <span class="card-sub" style="margin:0">Arguments are stored as a SHA-256 digest, not raw values.</span>
+          </div>
+          <div class="chain" id="chainList">
+            <div class="empty-state"><span class="spinner" aria-hidden="true"></span><strong>Starting the engine</strong><p>The audit log is loading into the browser.</p></div>
+          </div>
+        </section>
+
+        <div class="note-banner" style="margin-top:14px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+          <span><strong>Demo boundary.</strong> The audit implementation and verification are real <code>mcpforge</code> code. Logs live in Pyodide’s in-browser filesystem at <code>/home/pyodide/mcpforge-demo-audit.jsonl</code>; the HMAC key used by the toggle is a fixed demo key. Nothing leaves your browser.</span>
+        </div>
+      </main>
+    </div>
+  </div>
+  <noscript><p class="noscript-note">This live demo needs JavaScript to inspect and verify the audit chain.</p></noscript>
+  <script type="module" src="audit.js"></script>
+</body>
+</html>

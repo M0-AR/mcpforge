@@ -1,0 +1,40 @@
+name: Commercial licence or custom work
+description: Ask about commercial licensing, procurement, integration help, or custom development.
+labels: ["commercial"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for your interest in mcpforge. Answering here creates a **public** issue.
+        Do not include confidential information, credentials, private API specs, or personal contact details you do not want published. A maintainer will reply in this issue to arrange a private channel if needed.
+  - type: dropdown
+    id: request_type
+    attributes:
+      label: What do you need?
+      options:
+        - Commercial licence or procurement question
+        - Integration or deployment help
+        - Custom feature or development
+        - Training or workshop
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Describe your organisation's use case at a level that is safe to share publicly.
+    validations:
+      required: true
+  - type: textarea
+    id: timeline
+    attributes:
+      label: Timeline and constraints
+      description: Any public-safe deadlines, environment constraints, or compliance requirements.
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Public issue acknowledgement
+      options:
+        - label: I understand this issue is public and contains no confidential information.
+          required: true

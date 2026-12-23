@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mcpforge — Turn any OpenAPI spec into a real MCP server</title>
+  <meta name="description" content="mcpforge turns OpenAPI 3.x and Swagger 2.0 specs into ready-to-run MCP servers with strict schemas, safe upstream calls, review checks and a tamper-evident audit log. Try the real engine in your browser.">
+  <meta name="theme-color" content="#08211f">
+  <link rel="canonical" href="https://m0-ar.github.io/mcpforge/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://m0-ar.github.io/mcpforge/">
+  <meta property="og:title" content="mcpforge — Turn any OpenAPI spec into a real MCP server">
+  <meta property="og:description" content="One tool per API operation. Strict schemas in and out. Safe upstream calls. Static and live review checks. A hash-chained audit log. Try the real Python engine in your browser.">
+  <meta property="og:image" content="https://m0-ar.github.io/mcpforge/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="mcpforge — turn any OpenAPI spec into a real MCP server">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="mcpforge — Turn any OpenAPI spec into a real MCP server">
+  <meta name="twitter:description" content="Try the real mcpforge Python engine live in your browser. One tool per API operation. Strict schemas. Audit chain.">
+  <meta name="twitter:image" content="https://m0-ar.github.io/mcpforge/assets/og.jpg">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" hreflang="en" href="https://m0-ar.github.io/mcpforge/">
+  <link rel="alternate" hreflang="ar" href="https://m0-ar.github.io/mcpforge/?lang=ar">
+  <link rel="stylesheet" href="assets/css/preview.css">
+  <link rel="stylesheet" href="assets/css/showcase-extra.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "mcpforge",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Python 3.10+ / Web browser",
+    "url": "https://m0-ar.github.io/mcpforge/",
+    "codeRepository": "https://github.com/M0-AR/mcpforge",
+    "description": "Turn OpenAPI 3.x and Swagger 2.0 specs into ready-to-run MCP servers with strict schemas, safe upstream calls, review checks and a tamper-evident audit log.",
+    "license": ["https://opensource.org/license/mit", "https://creativecommons.org/licenses/by/4.0/"],
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "softwareVersion": "1.0.0"
+  }
+  </script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./assets/vendor/three/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body data-i18n-skip-jsonld>
+  <a class="skip-link" href="#main" data-i18n="Skip to content">Skip to content</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="mcpforge, back to top">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <defs>
+            <linearGradient id="brandGradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#13b89a"/>
+              <stop offset="1" stop-color="#08705f"/>
+            </linearGradient>
+          </defs>
+          <rect width="32" height="32" rx="9" fill="url(#brandGradient)"/>
+          <path d="M8.5 11.8 16 8l7.5 3.8v8.4L16 24l-7.5-3.8z" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="m8.5 11.8 7.5 4.1 7.5-4.1M16 15.9V24" fill="none" stroke="#c8f169" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>mcpforge</span>
+      </a>
+      <nav class="site-nav" aria-label="Main sections" data-i18n-attr-aria-label="Main sections">
+        <a href="#tour" data-i18n="Live demo">Live demo</a>
+        <a href="#video" data-i18n="Video">Video</a>
+        <a href="#pipeline" data-i18n="How it works">How it works</a>
+        <a href="#features" data-i18n="Features">Features</a>
+        <a href="#game" data-i18n="Game">Game</a>
+        <a href="#quiz" data-i18n="Quiz">Quiz</a>
+        <a href="#faq" data-i18n="FAQ">FAQ</a>
+      </nav>
+      <div class="header-tools">
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr-aria-label="Language">
+          <button type="button" id="langEn" data-lang="en" aria-pressed="true" data-i18n="English">English</button>
+          <button type="button" id="langAr" data-lang="ar" aria-pressed="false" data-i18n="العربية">العربية</button>
+        </div>
+        <a class="header-link" href="https://github.com/M0-AR/mcpforge" target="_blank" rel="noopener" data-i18n="GitHub">GitHub</a>
+        <a class="header-cta" href="demo/studio.html" data-i18n-html="Open the app ↗">Open the app ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="hero-grid container">
+        <div class="hero-copy">
+          <span class="eyebrow eyebrow-light"><span class="pulse-dot" aria-hidden="true"></span><span data-i18n="OpenAPI → MCP · protocol 2026-07-28 · zero required deps">OpenAPI → MCP · protocol 2026-07-28 · zero required deps</span></span>
+          <h1 data-i18n-html="Your REST API already speaks MCP. It just needs a <em>forge.</em>">Your REST API already speaks MCP. It just needs a <em>forge.</em></h1>
+          <p class="hero-lead" data-i18n="mcpforge turns an OpenAPI 3.x or Swagger 2.0 spec into a real Model Context Protocol server — one tool per API operation, strict schemas in and out, hardened upstream calls, review checks, and a tamper-evident audit log.">mcpforge turns an OpenAPI 3.x or Swagger 2.0 spec into a real Model Context Protocol server — one tool per API operation, strict schemas in and out, hardened upstream calls, review checks, and a tamper-evident audit log.</p>
+          <div class="hero-actions">
+            <a class="btn btn-lime btn-lg" href="#tour" data-i18n="Launch the live product tour">Launch the live product tour</a>
+            <a class="btn btn-ghost-light btn-lg" href="#pipeline" data-i18n="See how the forge works">See how the forge works</a>
+          </div>
+          <p class="hero-guide" data-i18n-html="New to MCP? <a href='#beginner-guide--read-this-and-you-are-a-professional'>Read 🌱 Beginner guide</a> — read this and you are a professional. You will know more than most interview candidates.">New to MCP? <a href="#beginner-guide--read-this-and-you-are-a-professional">Read 🌱 Beginner guide</a> — read this and you are a professional. You will know more than most interview candidates.</p>
+        </div>
+
+        <div class="hero-visual" id="heroVisual" tabindex="0" role="group" aria-label="Interactive illustration: an OpenAPI spec turns into MCP tools">
+          <button class="scene-control hero-pause" id="heroPause" type="button" aria-pressed="true">Pause animation</button>
+          <div class="forge-card">
+            <div class="forge-card-top">
+              <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="forge-title" data-i18n="spec → tools · live">spec → tools · live</span>
+              <span class="forge-live"><i aria-hidden="true"></i><span data-i18n="real engine">real engine</span></span>
+            </div>
+            <div class="forge-body">
+              <div class="spec-mini">
+                <div class="mini-head"><span class="file-dot" aria-hidden="true"></span>openapi.yaml</div>
+                <pre><span class="c-key">openapi:</span> 3.0.3
+<span class="c-key">paths:</span>
+  <span class="c-key">/products:</span>
+    <span class="c-fn">get:</span>
+      operationId: listProducts
+  <span class="c-key">/orders:</span>
+    <span class="c-fn">post:</span>
+      operationId: createOrder
+  <span class="c-key">/orders/{{id}}:</span>
+    <span class="c-fn">get:</span>
+      operationId: getOrder</pre>
+              </div>
+              <div class="forge-beam" aria-hidden="true">
+                <span class="beam-line"></span>
+                <span class="beam-label" data-i18n="forge">forge</span>
+                <span class="beam-line"></span>
+              </div>
+              <div class="tool-stack">
+                <div class="mini-tool" style="--d: .1s">
+                  <span class="tool-method get">GET</span>
+                  <div><strong>list_products</strong><small>readOnlyHint · outputSchema</small></div>
+                  <span class="tool-check" aria-hidden="true">✓</span>
+                </div>
+                <div class="mini-tool" style="--d: .35s">
+                  <span class="tool-method post">POST</span>
+                  <div><strong>create_order</strong><small data-i18n="strict input schema">strict input schema</small></div>
+                  <span class="tool-check" aria-hidden="true">✓</span>
+                </div>
+                <div class="mini-tool" style="--d: .6s">
+                  <span class="tool-method get">GET</span>
+                  <div><strong>get_order</strong><small data-i18n="annotations · validation">annotations · validation</small></div>
+                  <span class="tool-check" aria-hidden="true">✓</span>
+                </div>
+                <div class="mini-tool mini-tool-more" style="--d: .85s">
+                  <span class="tool-more-badge">+10</span>
+                  <div><strong data-i18n="more tools">more tools</strong><small data-i18n="one per API operation">one per API operation</small></div>
+                </div>
+              </div>
+            </div>
+            <div class="forge-foot" aria-hidden="true">
+              <span><i class="dot dot-mint"></i>server/discover</span>
+              <span><i class="dot dot-lime"></i><span data-i18n="output validated">output validated</span></span>
+              <span><i class="dot dot-amber"></i><span data-i18n="HMAC chain">HMAC chain</span></span>
+              <span><i class="dot dot-violet"></i><span data-i18n="-32602 unknown tool">-32602 unknown tool</span></span>
+            </div>
+          </div>
+          <div class="float-tag tag-a" aria-hidden="true">tools/call · 2026-07-28</div>
+          <div class="float-tag tag-b" aria-hidden="true">stdio + Streamable HTTP</div>
+          <div class="float-tag tag-c" aria-hidden="true" data-i18n="doctor: 4 PASS · 1 WARN">doctor: 4 PASS · 1 WARN</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KEY NUMBERS -->
+    <section class="section stats-section" id="stats" aria-labelledby="statsTitle">
+      <div class="container">
+        <div class="section-head compact">
+          <div>
+            <span class="eyebrow" data-i18n="Verified numbers">Verified numbers</span>
+            <h2 id="statsTitle" data-i18n="Straight from the code and test data.">Straight from the code and test data.</h2>
+          </div>
+          <p class="section-lead" data-i18n="Nothing here is typed by hand. The page loads this file generated from the real demo specification, doctor rules, protocol constants and package metadata.">Nothing here is typed by hand. The page loads this file generated from the real demo specification, doctor rules, protocol constants and package metadata.</p>
+        </div>
+        <div class="stats-grid" id="statsGrid" aria-live="polite"></div>
+        <noscript><p class="section-lead">Enable JavaScript to load the data-driven numbers.</p></noscript>
+      </div>
+    </section>
+
+    <!-- ABSTRACT + DISCLAIMER -->
+    <section class="section about-section" id="about">
+      <div class="container about-grid">
+        <div>
+          <span class="eyebrow" data-i18n="What this is">What this is</span>
+          <h2 data-i18n="An OpenAPI document in, a live MCP server out.">An OpenAPI document in, a live MCP server out.</h2>
+          <p data-i18n="mcpforge is a small Python package and a browser showcase. Give it an OpenAPI 3.x or Swagger 2.0 document and it builds one typed MCP tool per API operation, validates every argument, guards upstream requests, reviews the result, and records an audit chain.">mcpforge is a small Python package and a browser showcase. Give it an OpenAPI 3.x or Swagger 2.0 document and it builds one typed MCP tool per API operation, validates every argument, guards upstream requests, reviews the result, and records an audit chain.</p>
+        </div>
+        <aside class="disclaimer-card" aria-label="Honest boundary">
+          <h3 data-i18n="Honest boundary">Honest boundary</h3>
+          <p data-i18n="The browser demo runs the real Python package through Pyodide. Forged tools, schemas, protocol replies, doctor findings and audit logic are real. The upstream API replies come from a synthetic in-memory Seed Supply API built from repository fixtures. Nothing is sent to a real external service, and the demo is not a place for secrets.">The browser demo runs the real Python package through Pyodide. Forged tools, schemas, protocol replies, doctor findings and audit logic are real. The upstream API replies come from a synthetic in-memory Seed Supply API built from repository fixtures. Nothing is sent to a real external service, and the demo is not a place for secrets.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- LIVE TOUR -->
+    <section class="section tour" id="tour">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-i18n="01 — Live product tour">01 — Live product tour</span>
+            <h2 data-i18n-html="Five connected screens. <em>One real engine.</em>">Five connected screens. <em>One real engine.</em></h2>
+          </div>
+          <p class="section-lead" data-i18n="Click a tab, press Launch, and use the real product inside this page. Only the active tab keeps an iframe, so switching tabs tears down the old engine and starts fresh when you launch again.">Click a tab, press Launch, and use the real product inside this page. Only the active tab keeps an iframe, so switching tabs tears down the old engine and starts fresh when you launch again.</p>
+        </div>
+
+        <div class="tour-shell" id="tourShell">
+          <div class="tour-tabs" role="tablist" aria-label="Product screens" data-i18n-attr-aria-label="Product screens">
+            <button class="tour-tab" type="button" role="tab" id="tour-tab-studio" data-page="studio" aria-controls="tour-panel" aria-selected="true" tabindex="0"><span>01</span> <span data-i18n="Spec Studio">Spec Studio</span></button>
+            <button class="tour-tab" type="button" role="tab" id="tour-tab-catalog" data-page="catalog" aria-controls="tour-panel" aria-selected="false" tabindex="-1"><span>02</span> <span data-i18n="Tool Explorer">Tool Explorer</span></button>
+            <button class="tour-tab" type="button" role="tab" id="tour-tab-doctor" data-page="doctor" aria-controls="tour-panel" aria-selected="false" tabindex="-1"><span>03</span> <span data-i18n="Review Doctor">Review Doctor</span></button>
+            <button class="tour-tab" type="button" role="tab" id="tour-tab-console" data-page="console" aria-controls="tour-panel" aria-selected="false" tabindex="-1"><span>04</span> <span data-i18n="Protocol Console">Protocol Console</span></button>
+            <button class="tour-tab" type="button" role="tab" id="tour-tab-audit" data-page="audit" aria-controls="tour-panel" aria-selected="false" tabindex="-1"><span>05</span> <span data-i18n="Audit Trail">Audit Trail</span></button>
+          </div>
+
+          <div class="browser" id="tourBrowser">
+            <div class="browser-chrome">
+              <span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="browser-url"><span class="browser-lock" aria-hidden="true">https://</span><span class="browser-host">m0-ar.github.io/mcpforge/demo/</span><span id="tourSlug">studio</span>.html</span>
+              <span class="engine-badge" id="tourEngineBadge" data-state="asleep">demo asleep</span>
+              <a class="browser-link" id="tourFullLink" href="demo/studio.html" target="_blank" rel="noopener" data-i18n-html="Open full screen ↗">Open full screen ↗</a>
+            </div>
+            <div class="tour-stage" id="tour-panel" role="tabpanel" aria-labelledby="tour-tab-studio" tabindex="0">
+              <div class="tour-poster" id="tourPoster">
+                <img id="tourPosterImg" src="assets/demo/posters/studio.png" alt="Screenshot of the mcpforge Spec Studio screen: an OpenAPI spec next to its generated MCP tools.">
+                <div class="tour-launch-panel">
+                  <p class="tour-launch-title" data-i18n="Launch the real engine inside this page.">Launch the real engine inside this page.</p>
+                  <p class="tour-launch-note" data-i18n="The first start downloads Pyodide from jsDelivr. Switching tabs closes the old iframe.">The first start downloads Pyodide from jsDelivr. Switching tabs closes the old iframe.</p>
+                  <button class="btn btn-lime btn-lg" id="tourLaunch" type="button" data-i18n="Launch interactive demo">Launch interactive demo</button>
+                </div>
+              </div>
+              <div class="tour-loading" id="tourLoading" hidden>
+                <span class="spinner" aria-hidden="true"></span>
+                <strong data-i18n="Waking the Python engine…">Waking the Python engine…</strong>
+                <span data-i18n="This can take a few seconds on the first launch.">This can take a few seconds on the first launch.</span>
+              </div>
+              <div class="tour-fallback" id="tourFallback" hidden>
+                <span class="tour-fallback-icon" aria-hidden="true">!</span>
+                <strong data-i18n="The live demo could not start here.">The live demo could not start here.</strong>
+                <p data-i18n="Open it in a full screen tab instead; the poster and the rest of the page still work.">Open it in a full screen tab instead; the poster and the rest of the page still work.</p>
+                <div class="tour-fallback-actions">
+                  <button class="btn btn-lime" id="tourRetry" type="button" data-i18n="Retry live demo">Retry live demo</button>
+                </div>
+              </div>
+              <div class="tour-frames" id="tourFrames"></div>
+            </div>
+          </div>
+
+          <div class="tour-foot">
+            <p class="tour-caption" id="tourCaption" aria-live="polite"></p>
+            <a class="btn btn-outline" href="demo/index.html" data-i18n="Browse all pages">Browse all pages</a>
+          </div>
+
+          <div class="tour-notes">
+            <div class="tour-note"><strong data-i18n="Real code in your browser">Real code in your browser</strong><span data-i18n="Tool generation, schemas, protocol dispatch, doctor checks and audit verification run the repository's Python package.">Tool generation, schemas, protocol dispatch, doctor checks and audit verification run the repository's Python package.</span></div>
+            <div class="tour-note"><strong data-i18n="One shared state">One shared state</strong><span data-i18n="The five screens share the forged catalog and audit log through the demo engine.">The five screens share the forged catalog and audit log through the demo engine.</span></div>
+            <div class="tour-note"><strong data-i18n="Safe to explore">Safe to explore</strong><span data-i18n="Upstream calls hit an in-memory Seed Supply simulation built from repository fixtures.">Upstream calls hit an in-memory Seed Supply simulation built from repository fixtures.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIDEO + GIF -->
+    <section class="section video-section section-dark" id="video">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow eyebrow-lime" data-i18n="02 — Watch it move">02 — Watch it move</span>
+            <h2 data-i18n-html="A real capture of the <em>working product.</em>">A real capture of the <em>working product.</em></h2>
+          </div>
+          <p class="section-lead" data-i18n="No mockups. This silent recording shows the live showcase pages running against the in-memory demo engine, plus the mission game and quiz.">No mockups. This silent recording shows the live showcase pages running against the in-memory demo engine, plus the mission game and quiz.</p>
+        </div>
+        <div class="video-grid">
+          <figure class="video-frame">
+            <video controls preload="none" poster="assets/demo/video-poster.jpg" width="1280" height="720" aria-label="Silent demo video of mcpforge">
+              <source src="assets/demo.mp4" type="video/mp4">
+              <p data-i18n-html="Your browser cannot play this video. <a href='assets/demo.mp4'>Download the MP4</a>.">Your browser cannot play this video. <a href="assets/demo.mp4">Download the MP4</a>.</p>
+            </video>
+            <figcaption data-i18n="Silent MP4, about 30 seconds, 1280×720, recorded from the real showcase.">Silent MP4, about 30 seconds, 1280×720, recorded from the real showcase.</figcaption>
+          </figure>
+          <figure class="gif-frame">
+            <img src="assets/demo.gif" width="800" height="500" loading="lazy" alt="Animated GIF showing the mcpforge live tour changing product screens.">
+            <figcaption data-i18n="Lightweight GIF preview for README and slow connections.">Lightweight GIF preview for README and slow connections.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- PIPELINE -->
+    <section class="section section-dark pipeline" id="pipeline">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow eyebrow-lime" data-i18n="03 — How it works">03 — How it works</span>
+            <h2 data-i18n-html="From API document to audited MCP server, <em>one stage at a time.</em>">From API document to audited MCP server, <em>one stage at a time.</em></h2>
+          </div>
+          <p class="section-lead" data-i18n="Spin the pipeline, click a node, or let the tour step through it. Every stage maps to real code in the package — no hand-waving.">Spin the pipeline, click a node, or let the tour step through it. Every stage maps to real code in the package — no hand-waving.</p>
+        </div>
+
+        <div class="pipeline-grid">
+          <div class="pipeline-visual" id="pipelineVisual">
+            <canvas id="pipelineCanvas" aria-hidden="true"></canvas>
+            <div class="scene-chip scene-chip-tl"><span class="pulse-dot" aria-hidden="true"></span><span data-i18n="Interactive 3D pipeline">Interactive 3D pipeline</span></div>
+            <div class="scene-tools">
+              <button class="scene-control" id="pipelinePlay" type="button" aria-pressed="true">Pause tour</button>
+            </div>
+            <div class="scene-hint" id="pipelineHint" data-i18n="Drag to orbit · click a node to inspect">Drag to orbit · click a node to inspect</div>
+            <div class="pipeline-fallback" id="pipelineFallback" hidden>
+              <strong data-i18n="3D view unavailable — diagram mode">3D view unavailable — diagram mode</strong>
+              <p data-i18n="The six-stage pipeline still works with the stage buttons beside it. The browser could not create a WebGL context.">The six-stage pipeline still works with the stage buttons beside it. The browser could not create a WebGL context.</p>
+            </div>
+          </div>
+
+          <div class="pipeline-panel">
+            <div class="pipeline-detail" id="pipelineDetail" aria-live="polite"></div>
+            <div class="pipeline-rail" id="pipelineRail" aria-label="Pipeline stages" data-i18n-attr-aria-label="Pipeline stages"></div>
+            <noscript>
+              <div class="pipeline-noscript">
+                <p>Six stages, in order: read and validate the document; normalize OpenAPI or Swagger; forge tools; serve MCP; guard upstream calls; review and audit.</p>
+              </div>
+            </noscript>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section features" id="features">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-i18n="04 — Everything in the box">04 — Everything in the box</span>
+            <h2 data-i18n-html="Serious protocol plumbing. <em>No required dependencies.</em>">Serious protocol plumbing. <em>No required dependencies.</em></h2>
+          </div>
+          <p class="section-lead" data-i18n="The runtime uses only Python's standard library. Add PyYAML if you want YAML specs. Everything else here ships in one small, readable package.">The runtime uses only Python's standard library. Add PyYAML if you want YAML specs. Everything else here ships in one small, readable package.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature"><span class="feature-num">01</span><h3 data-i18n="Current protocol + legacy clients">Current protocol + legacy clients</h3><p data-i18n-html="Speaks MCP <code>2026-07-28</code> with <code>server/discover</code>, <code>tools/list</code>, <code>tools/call</code> and <code>ping</code>, plus versions back to <code>2024-11-05</code> including <code>initialize</code>.">Speaks MCP <code>2026-07-28</code> with <code>server/discover</code>, <code>tools/list</code>, <code>tools/call</code> and <code>ping</code>, plus versions back to <code>2024-11-05</code> including <code>initialize</code>.</p></article>
+          <article class="feature"><span class="feature-num">02</span><h3 data-i18n="One tool per API operation">One tool per API operation</h3><p data-i18n="No catch-all request tool. Tool names are derived, sanitized, unique, at most 64 characters, and stay stable across rebuilds.">No catch-all request tool. Tool names are derived, sanitized, unique, at most 64 characters, and stay stable across rebuilds.</p></article>
+          <article class="feature"><span class="feature-num">03</span><h3 data-i18n="Strict input schemas">Strict input schemas</h3><p data-i18n-html="Every tool takes a root object with <code>additionalProperties: false</code>. Arguments are validated before any upstream request is attempted.">Every tool takes a root object with <code>additionalProperties: false</code>. Arguments are validated before any upstream request is attempted.</p></article>
+          <article class="feature"><span class="feature-num">04</span><h3 data-i18n="Validated structured output">Validated structured output</h3><p data-i18n-html="JSON success responses get an <code>outputSchema</code>; upstream JSON is validated against it and returned in <code>structuredContent</code>. A mismatch becomes a clear tool error.">JSON success responses get an <code>outputSchema</code>; upstream JSON is validated against it and returned in <code>structuredContent</code>. A mismatch becomes a clear tool error.</p></article>
+          <article class="feature"><span class="feature-num">05</span><h3 data-i18n="Two transports">Two transports</h3><p data-i18n-html="Newline-delimited JSON-RPC over stdio for local clients, and stateless Streamable HTTP (<code>POST</code> JSON, JSON responses, no session IDs) for network access.">Newline-delimited JSON-RPC over stdio for local clients, and stateless Streamable HTTP (<code>POST</code> JSON, JSON responses, no session IDs) for network access.</p></article>
+          <article class="feature"><span class="feature-num">06</span><h3 data-i18n="SSRF-resistant upstream calls">SSRF-resistant upstream calls</h3><p data-i18n="HTTPS by default, private and loopback addresses blocked after DNS resolution, optional host allowlist, redirect revalidation, credential stripping on cross-origin redirects, size caps and timeouts.">HTTPS by default, private and loopback addresses blocked after DNS resolution, optional host allowlist, redirect revalidation, credential stripping on cross-origin redirects, size caps and timeouts.</p></article>
+          <article class="feature"><span class="feature-num">07</span><h3 data-i18n="Static + live doctor">Static + live doctor</h3><p data-i18n-html="Static review flags tool quality, schema, auth and prompt-injection risks. With <code>--url</code>, live checks inspect auth rejection, discovery, <code>tools/list</code>, unknown tools and <code>ping</code>.">Static review flags tool quality, schema, auth and prompt-injection risks. With <code>--url</code>, live checks inspect auth rejection, discovery, <code>tools/list</code>, unknown tools and <code>ping</code>.</p></article>
+          <article class="feature"><span class="feature-num">08</span><h3 data-i18n="Tamper-evident audit log">Tamper-evident audit log</h3><p data-i18n-html="Every <code>tools/call</code> appends a JSON line with sequence, timestamp, tool, result, duration, argument digest, previous hash and entry hash — SHA-256 or HMAC-SHA256.">Every <code>tools/call</code> appends a JSON line with sequence, timestamp, tool, result, duration, argument digest, previous hash and entry hash — SHA-256 or HMAC-SHA256.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- USER STORIES -->
+    <section class="section stories-section" id="stories">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-i18n="05 — Built for real people">05 — Built for real people</span>
+            <h2 data-i18n-html="Who uses it, and <em>why.</em>">Who uses it, and <em>why.</em></h2>
+          </div>
+          <p class="section-lead" data-i18n="Six concrete journeys, from a first local run to a procurement review.">Six concrete journeys, from a first local run to a procurement review.</p>
+        </div>
+        <div class="stories-grid">
+          <article class="story-card"><p data-i18n="As a solo developer, I want to turn an existing REST API into MCP tools in one command so that I can connect it to my AI client without writing a server by hand.">As a solo developer, I want to turn an existing REST API into MCP tools in one command so that I can connect it to my AI client without writing a server by hand.</p></article>
+          <article class="story-card"><p data-i18n="As a platform engineer, I want strict input and output schemas and review checks so that malformed arguments and unsafe upstream calls are caught before they reach production.">As a platform engineer, I want strict input and output schemas and review checks so that malformed arguments and unsafe upstream calls are caught before they reach production.</p></article>
+          <article class="story-card"><p data-i18n="As a security reviewer, I want scoped credentials, SSRF protections and a verifiable audit log so that I can explain how every tool call is limited and recorded.">As a security reviewer, I want scoped credentials, SSRF protections and a verifiable audit log so that I can explain how every tool call is limited and recorded.</p></article>
+          <article class="story-card"><p data-i18n="As an engineering manager, I want a browser demo and a professional README so that buyers, researchers and new teammates can evaluate the project without installing anything.">As an engineering manager, I want a browser demo and a professional README so that buyers, researchers and new teammates can evaluate the project without installing anything.</p></article>
+          <article class="story-card"><p data-i18n="As a researcher, I want a citable, clearly licensed package with reproducible tests so that I can study or extend it in my own work.">As a researcher, I want a citable, clearly licensed package with reproducible tests so that I can study or extend it in my own work.</p></article>
+          <article class="story-card"><p data-i18n="As a beginner, I want a guided game and a zero-to-pro quiz so that I can learn MCP concepts by doing instead of reading a specification.">As a beginner, I want a guided game and a zero-to-pro quiz so that I can learn MCP concepts by doing instead of reading a specification.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSION GAME -->
+    <section class="section game-section" id="game">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-i18n="06 — Mission game">06 — Mission game</span>
+            <h2 data-i18n-html="Forge the core: <em>four missions, one rulebook.</em>">Forge the core: <em>four missions, one rulebook.</em></h2>
+          </div>
+          <p class="section-lead" data-i18n="Each mission adds one rule. Earlier rules still apply, so wrong shortcuts are blocked. Undo a mission, then finish by comparing your rulebook with the project's real behaviour.">Each mission adds one rule. Earlier rules still apply, so wrong shortcuts are blocked. Undo a mission, then finish by comparing your rulebook with the project's real behaviour.</p>
+        </div>
+
+        <div class="mission-shell" id="gameShell" tabindex="0" aria-label="Forge the core mission game">
+          <div class="mission-topbar">
+            <span class="game-kicker" id="gameChapter">Mission 1 of 4</span>
+            <span class="mission-score" id="gameScore">0 / 4 rules</span>
+          </div>
+          <div class="game-progress" id="gameProgress" role="progressbar" aria-label="Missions complete" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div id="gameProgressFill"></div></div>
+
+          <div class="mission-grid" id="gameCanvasWrap">
+            <aside class="mission-rulebook" aria-label="Rulebook">
+              <h3 data-i18n="Rulebook">Rulebook</h3>
+              <ol id="gameRules"></ol>
+              <div class="mission-log-wrap">
+                <details>
+                  <summary data-i18n="Mission log">Mission log</summary>
+                  <ol id="gameTranscript"></ol>
+                </details>
+              </div>
+            </aside>
+            <div class="mission-play">
+              <h3 id="gameQuestion">Start the game to receive your first mission.</h3>
+              <p class="mission-caption" id="gameCaption" aria-live="polite">Four missions. Every choice is checked against the previous rules.</p>
+              <div class="game-answers" id="gameAnswers" role="group" aria-label="Answer choices" data-i18n-attr-aria-label="Answer choices"></div>
+              <div class="mission-feedback" id="gameFeedback" hidden>
+                <strong id="gameFeedbackTitle"></strong>
+                <p id="gameFeedbackText"></p>
+              </div>
+              <div class="mission-controls">
+                <button class="btn btn-lime" id="gameStart" type="button" data-i18n="Start mission 1">Start mission 1</button>
+                <button class="btn btn-outline" id="gameUndo" type="button" data-i18n="Undo last mission" hidden>Undo last mission</button>
+                <button class="btn btn-lime" id="gameNext" type="button" hidden></button>
+                <button class="btn btn-outline" id="gameReplay" type="button" hidden>Play again</button>
+              </div>
+              <p class="mission-hint" data-i18n="Mouse, touch and keyboard all work. Number keys pick an option; U undoes.">Mouse, touch and keyboard all work. Number keys pick an option; U undoes.</p>
+            </div>
+          </div>
+
+          <div class="mission-complete" id="gameComplete" hidden>
+            <span class="eyebrow" data-i18n="Mission complete">Mission complete</span>
+            <h3 id="gameCompleteTitle" data-i18n="Your rulebook is forged.">Your rulebook is forged.</h3>
+            <p id="gameCompleteText"></p>
+            <div class="mission-compare" id="gameCompare"></div>
+            <div class="mission-controls">
+              <button class="btn btn-lime" id="gameReplay2" type="button" data-i18n="Play again">Play again</button>
+            </div>
+          </div>
+          <div id="gameFallback" hidden></div>
+          <canvas id="gameCanvas" hidden aria-hidden="true"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="section quiz-section" id="quiz">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-i18n="07 — Zero to pro quiz">07 — Zero to pro quiz</span>
+            <h2 data-i18n-html="Four levels. <em>Thirty-two questions.</em>">Four levels. <em>Thirty-two questions.</em></h2>
+          </div>
+          <p class="section-lead" data-i18n="Each level has eight questions with a short explanation drawn from the project docs. Score 6 of 8 to unlock the next level; missed questions stay in your review deck.">Each level has eight questions with a short explanation drawn from the project docs. Score 6 of 8 to unlock the next level; missed questions stay in your review deck.</p>
+        </div>
+
+        <div class="quiz-card" id="quizCard">
+          <div class="quiz-levels" id="quizLevels" role="tablist" aria-label="Quiz levels" data-i18n-attr-aria-label="Quiz levels"></div>
+          <div class="quiz-topbar">
+            <span class="quiz-badge" id="quizDifficulty">Level 1 · Beginner</span>
+            <span id="quizCounter">Question 1 of 8</span>
+          </div>
+          <div class="quiz-progress" aria-hidden="true"><div id="quizProgressFill"></div></div>
+          <h3 id="quizQuestion">Choose a level to begin.</h3>
+          <div class="quiz-options" id="quizOptions" role="group" aria-labelledby="quizQuestion"></div>
+          <div class="quiz-explanation" id="quizExplanation" hidden>
+            <p id="quizExplanationText"></p>
+            <button class="btn btn-lime" id="quizNext" type="button" data-i18n="Next question →">Next question →</button>
+          </div>
+          <div class="quiz-result" id="quizResult" hidden>
+            <div class="quiz-score-big" id="quizResultScore">0 / 8</div>
+            <h3 id="quizResultTitle"></h3>
+            <p id="quizResultText"></p>
+            <div class="quiz-result-actions">
+              <button class="btn btn-lime" id="quizRetake" type="button" data-i18n="Retake level">Retake level</button>
+              <button class="btn btn-outline" id="quizNextLevel" type="button" hidden data-i18n="Next level →">Next level →</button>
+            </div>
+          </div>
+          <details class="quiz-review" id="quizReview">
+            <summary data-i18n="Review deck">Review deck</summary>
+            <div id="quizReviewList"></div>
+          </details>
+          <div class="quiz-footer" id="quizFooter">
+            <span id="quizScore">Best: —</span>
+            <span id="quizStatus" role="status"></span>
+            <button class="copy-btn" id="quizReset" type="button" data-i18n="Reset quiz progress">Reset quiz progress</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALL PAGES -->
+    <section class="section pages-section" id="all-pages">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-i18n="08 — Every page">08 — Every page</span>
+            <h2 data-i18n-html="One page, five live screens, <em>zero dead ends.</em>">One page, five live screens, <em>zero dead ends.</em></h2>
+          </div>
+          <p class="section-lead" data-i18n="Open any page directly. Each one is static, works under the GitHub Pages subpath and shares the same real engine.">Open any page directly. Each one is static, works under the GitHub Pages subpath and shares the same real engine.</p>
+        </div>
+        <div class="pages-grid">
+          <a class="page-card" href="preview.html"><span class="page-num">01</span><strong data-i18n="Showcase">Showcase</strong><span data-i18n="Overview, live tour, video, game, quiz and guide.">Overview, live tour, video, game, quiz and guide.</span></a>
+          <a class="page-card" href="demo/studio.html"><span class="page-num">02</span><strong data-i18n="Spec Studio">Spec Studio</strong><span data-i18n="Edit an OpenAPI spec and see the forged tool catalog.">Edit an OpenAPI spec and see the forged tool catalog.</span></a>
+          <a class="page-card" href="demo/catalog.html"><span class="page-num">03</span><strong data-i18n="Tool Explorer">Tool Explorer</strong><span data-i18n="Search, filter and inspect tool schemas and annotations.">Search, filter and inspect tool schemas and annotations.</span></a>
+          <a class="page-card" href="demo/doctor.html"><span class="page-num">04</span><strong data-i18n="Review Doctor">Review Doctor</strong><span data-i18n="Run static checks and switch safety fixtures.">Run static checks and switch safety fixtures.</span></a>
+          <a class="page-card" href="demo/console.html"><span class="page-num">05</span><strong data-i18n="Protocol Console">Protocol Console</strong><span data-i18n="Send JSON-RPC messages and inspect raw replies.">Send JSON-RPC messages and inspect raw replies.</span></a>
+          <a class="page-card" href="demo/audit.html"><span class="page-num">06</span><strong data-i18n="Audit Trail">Audit Trail</strong><span data-i18n="Verify the hash chain, tamper with an entry and restore it.">Verify the hash chain, tamper with an entry and restore it.</span></a>
+          <a class="page-card" href="demo/index.html"><span class="page-num">07</span><strong data-i18n="All demo pages">All demo pages</strong><span data-i18n="A simple directory of the five live screens.">A simple directory of the five live screens.</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUSINESS / LICENSES -->
+    <section class="section license-section section-dark" id="licensing">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow eyebrow-lime" data-i18n="09 — Business and licences">09 — Business and licences</span>
+            <h2 data-i18n-html="Free to use. <em>Clear to reuse.</em>">Free to use. <em>Clear to reuse.</em></h2>
+          </div>
+          <p class="section-lead" data-i18n="Code and data carry separate, standard licences so teams can adopt mcpforge without a legal guessing game.">Code and data carry separate, standard licences so teams can adopt mcpforge without a legal guessing game.</p>
+        </div>
+        <div class="license-grid">
+          <article class="license-card"><span class="license-tag">MIT</span><h3 data-i18n="Code licence">Code licence</h3><p data-i18n="Use, modify, distribute and sell the code, including commercially, with the copyright notice and permission notice preserved.">Use, modify, distribute and sell the code, including commercially, with the copyright notice and permission notice preserved.</p><a href="LICENSE" data-i18n="Read LICENSE">Read LICENSE</a></article>
+          <article class="license-card"><span class="license-tag">CC-BY-4.0</span><h3 data-i18n="Data licence">Data licence</h3><p data-i18n="Synthetic fixtures, example specs, screenshots and demo media may be shared and adapted with attribution to mcpforge contributors.">Synthetic fixtures, example specs, screenshots and demo media may be shared and adapted with attribution to mcpforge contributors.</p><a href="LICENSE-DATA.md" data-i18n="Read data licence">Read data licence</a></article>
+          <article class="license-card"><span class="license-tag" data-i18n="Commercial">Commercial</span><h3 data-i18n="Custom work and procurement">Custom work and procurement</h3><p data-i18n="No paid licence tier is required today. For procurement questions, integration help or custom development, open the public commercial request form.">No paid licence tier is required today. For procurement questions, integration help or custom development, open the public commercial request form.</p><a href="https://github.com/M0-AR/mcpforge/issues/new?template=commercial_request.yml" target="_blank" rel="noopener" data-i18n-html="Open commercial request ↗">Open commercial request ↗</a></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section faq" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-i18n="10 — Questions, answered plainly">10 — Questions, answered plainly</span>
+            <h2 data-i18n="Before you ask.">Before you ask.</h2>
+          </div>
+          <p class="section-lead" data-i18n="Straight answers about the demo, the security model, requirements and limitations.">Straight answers about the demo, the security model, requirements and limitations.</p>
+        </div>
+        <div class="faq-list">
+          <details><summary data-i18n="Do I need to write any MCP server code?">Do I need to write any MCP server code?</summary><p data-i18n-html="No. You write or reuse an OpenAPI/Swagger document and run <code>mcpforge serve</code>. Tool definitions, protocol methods, schema validation, transports, review checks and audit logging are generated or handled for you.">No. You write or reuse an OpenAPI/Swagger document and run <code>mcpforge serve</code>. Tool definitions, protocol methods, schema validation, transports, review checks and audit logging are generated or handled for you.</p></details>
+          <details><summary data-i18n="Does the live demo call my real API?">Does the live demo call my real API?</summary><p data-i18n-html="No. The showcase runs the real mcpforge Python package in your browser via Pyodide. When the demo performs a <code>tools/call</code>, the upstream request is handled by a synthetic in-memory Seed Supply API built from deterministic repository fixtures. Nothing is sent to a real external service.">No. The showcase runs the real mcpforge Python package in your browser via Pyodide. When the demo performs a <code>tools/call</code>, the upstream request is handled by a synthetic in-memory Seed Supply API built from deterministic repository fixtures. Nothing is sent to a real external service.</p></details>
+          <details><summary data-i18n="Do I need PyYAML or any other dependency?">Do I need PyYAML or any other dependency?</summary><p data-i18n-html="No required third-party runtime dependencies. Python's standard library covers JSON specs, protocol, transports, upstream calls, doctor and audit. Install <code>mcpforge[yaml]</code> only if you want to parse YAML specs.">No required third-party runtime dependencies. Python's standard library covers JSON specs, protocol, transports, upstream calls, doctor and audit. Install <code>mcpforge[yaml]</code> only if you want to parse YAML specs.</p></details>
+          <details><summary data-i18n="Is it production-ready?">Is it production-ready?</summary><p data-i18n-html="It is packaged as 1.0.0 and marked Beta in its metadata. It includes a substantial test suite, a branch coverage gate and security guardrails. For production, read the security model, configure auth and host allowlists, use an HMAC key for audit logs, and run <code>mcpforge doctor</code> in CI.">It is packaged as 1.0.0 and marked Beta in its metadata. It includes a substantial test suite, a branch coverage gate and security guardrails. For production, read the security model, configure auth and host allowlists, use an HMAC key for audit logs, and run <code>mcpforge doctor</code> in CI.</p></details>
+          <details><summary data-i18n="How is mcpforge licensed?">How is mcpforge licensed?</summary><p data-i18n-html="Code is MIT-licensed. Original synthetic data, examples, screenshots and demo media are CC-BY-4.0. Third-party Three.js files under <code>assets/vendor/three/</code> keep their own MIT licence file.">Code is MIT-licensed. Original synthetic data, examples, screenshots and demo media are CC-BY-4.0. Third-party Three.js files under <code>assets/vendor/three/</code> keep their own MIT licence file.</p></details>
+          <details><summary data-i18n="Does the page support Arabic?">Does the page support Arabic?</summary><p data-i18n="Yes. Use the language switch in the header or open the page with ?lang=ar. The layout flips to a right-to-left direction and the choice is remembered on this device.">Yes. Use the language switch in the header or open the page with ?lang=ar. The layout flips to a right-to-left direction and the choice is remembered on this device.</p></details>
+        </div>
+        <!-- BEGINNER GUIDE -->
+    <span class="anchor-alias" id="-beginner-guide--read-this-and-you-are-a-professional" aria-hidden="true"></span>
+    <section class="section guide" id="beginner-guide--read-this-and-you-are-a-professional">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-i18n="11 — Beginner guide">11 — Beginner guide</span>
+            <h2><span class="sprout" aria-hidden="true">🌱</span> <span data-i18n="Beginner guide — read this and you are a professional.">Beginner guide — read this and you are a professional.</span></h2>
+          </div>
+          <p class="section-lead" data-i18n="Six short ideas. No prior MCP knowledge needed.">Six short ideas. No prior MCP knowledge needed.</p>
+        </div>
+        <div class="guide-grid">
+          <article class="guide-step" id="guide-what-is-mcp"><span class="guide-num">01</span><h3 data-i18n="What is MCP?">What is MCP?</h3><p data-i18n="The Model Context Protocol is a standard way for an AI client to discover and call tools on a server. mcpforge builds that server from your existing OpenAPI or Swagger document.">The Model Context Protocol is a standard way for an AI client to discover and call tools on a server. mcpforge builds that server from your existing OpenAPI or Swagger document.</p></article>
+          <article class="guide-step" id="guide-install"><span class="guide-num">02</span><h3 data-i18n="Install and list tools">Install and list tools</h3><p data-i18n-html="Run <code>mcpforge tools API.yaml</code> to see one tool per operation, or add <code>--json</code> for the machine-readable catalog. Install <code>.[yaml]</code> if your spec is YAML.">Run <code>mcpforge tools API.yaml</code> to see one tool per operation, or add <code>--json</code> for the machine-readable catalog. Install <code>.[yaml]</code> if your spec is YAML.</p></article>
+          <article class="guide-step" id="guide-doctor"><span class="guide-num">03</span><h3 data-i18n="Run the doctor">Run the doctor</h3><p data-i18n-html="<code>mcpforge doctor API.yaml</code> reviews names, schemas, auth and prompt-injection risks before you expose the server. Read every WARN and fix what matters."><code>mcpforge doctor API.yaml</code> reviews names, schemas, auth and prompt-injection risks before you expose the server. Read every WARN and fix what matters.</p></article>
+          <article class="guide-step" id="guide-serve"><span class="guide-num">04</span><h3 data-i18n="Serve it">Serve it</h3><p data-i18n-html="<code>mcpforge serve API.yaml</code> speaks JSON-RPC over stdio for local clients. Add <code>--http</code> and a bearer token for Streamable HTTP."><code>mcpforge serve API.yaml</code> speaks JSON-RPC over stdio for local clients. Add <code>--http</code> and a bearer token for Streamable HTTP.</p></article>
+          <article class="guide-step" id="guide-audit"><span class="guide-num">05</span><h3 data-i18n="Check the audit trail">Check the audit trail</h3><p data-i18n-html="Add <code>--audit-log audit.jsonl</code> to record every tool call in a hash chain. Use <code>audit-verify</code> to detect modified entries; add an HMAC key when you need stronger tamper evidence.">Add <code>--audit-log audit.jsonl</code> to record every tool call in a hash chain. Use <code>audit-verify</code> to detect modified entries; add an HMAC key when you need stronger tamper evidence.</p></article>
+          <article class="guide-step" id="guide-glossary"><span class="guide-num">06</span><h3 data-i18n="The words you now know">The words you now know</h3><p data-i18n="Tool: one callable operation. Schema: the typed shape of its arguments and result. Annotation: a safety hint such as readOnlyHint. Transport: how messages travel (stdio or HTTP). Audit chain: linked hashes that reveal edits.">Tool: one callable operation. Schema: the typed shape of its arguments and result. Annotation: a safety hint such as readOnlyHint. Transport: how messages travel (stdio or HTTP). Audit chain: linked hashes that reveal edits.</p></article>
+        </div>
+        <p class="guide-closing" data-i18n="You will know more than most interview candidates.">You will know more than most interview candidates.</p>
+      </div>
+    </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="mcpforge, back to top">
+          <svg class="brand-mark" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="#0f8f7a"/>
+            <path d="M8.5 11.8 16 8l7.5 3.8v8.4L16 24l-7.5-3.8z" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="m8.5 11.8 7.5 4.1 7.5-4.1M16 15.9V24" fill="none" stroke="#c8f169" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>mcpforge</span>
+        </a>
+        <p class="footer-tagline" data-i18n="Spec in. Ready-to-run MCP out.">Spec in. Ready-to-run MCP out.</p>
+        <p class="footer-copy" data-i18n="OpenAPI 3.x and Swagger 2.0 to Model Context Protocol servers, with strict schemas, safe upstream calls, review checks and a tamper-evident audit log.">OpenAPI 3.x and Swagger 2.0 to Model Context Protocol servers, with strict schemas, safe upstream calls, review checks and a tamper-evident audit log.</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <span class="footer-label" data-i18n="Explore">Explore</span>
+          <a href="#tour" data-i18n="Live product tour">Live product tour</a>
+          <a href="#video" data-i18n="Demo video">Demo video</a>
+          <a href="#pipeline" data-i18n="How it works">How it works</a>
+          <a href="#game" data-i18n="Mission game">Mission game</a>
+        </div>
+        <div>
+          <span class="footer-label" data-i18n="Learn">Learn</span>
+          <a href="#beginner-guide--read-this-and-you-are-a-professional" data-i18n="Beginner guide">Beginner guide</a>
+          <a href="#quiz" data-i18n="Zero to pro quiz">Zero to pro quiz</a>
+          <a href="#stories" data-i18n="User stories">User stories</a>
+          <a href="#licensing" data-i18n="Business and licences">Business and licences</a>
+        </div>
+        <div>
+          <span class="footer-label" data-i18n="More">More</span>
+          <a href="#faq" data-i18n="FAQ">FAQ</a>
+          <a href="demo/index.html" data-i18n-html="All demo screens ↗">All demo screens ↗</a>
+          <a href="https://github.com/M0-AR/mcpforge" target="_blank" rel="noopener" data-i18n-html="GitHub repository ↗">GitHub repository ↗</a>
+          <a href="README.md" data-i18n-html="README reference ↗">README reference ↗</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span data-i18n="MIT code · CC-BY-4.0 data · zero required runtime dependencies">MIT code · CC-BY-4.0 data · zero required runtime dependencies</span>
+      <span id="footerYear">© 2026 mcpforge contributors</span>
+    </div>
+  </footer>
+
+  <script type="module" src="assets/js/preview.js"></script>
+</body>
+</html>

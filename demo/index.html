@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>All demo pages · mcpforge live demo</title>
+  <meta name="description" content="Open each screen of the interactive mcpforge live demo at full size.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body class="demo-body">
+  <main class="app-content" style="max-width:1180px;padding-top:clamp(20px,4vw,44px)">
+    <section class="pages-hero">
+      <span class="eyebrow">All screens</span>
+      <h1>Five working screens. One live Python engine.</h1>
+      <p>Each page below opens the real product demo at full size. They share a Pyodide-powered <code>mcpforge</code> engine, so a spec you build in Spec Studio flows through Tool Explorer, Review Doctor, Protocol Console and the Audit Trail.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <a class="btn btn-primary" href="../preview.html" target="_top">← Back to the showcase</a>
+        <a class="btn" href="studio.html" style="border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#eafffb">Start with Spec Studio</a>
+      </div>
+    </section>
+
+    <div class="pages-grid">
+      <a class="page-card" href="studio.html">
+        <span class="page-number">01</span>
+        <h2>Spec Studio</h2>
+        <p>Paste an OpenAPI or Swagger document, choose filters, and forge a live MCP tool catalog with the real Python normalizer and builder.</p>
+        <span class="page-link">Open Spec Studio →</span>
+      </a>
+      <a class="page-card" href="catalog.html">
+        <span class="page-number">02</span>
+        <h2>Tool Explorer</h2>
+        <p>Search and filter generated tools, chart the surface by resource group, and inspect annotations, parameters and JSON Schemas.</p>
+        <span class="page-link">Open Tool Explorer →</span>
+      </a>
+      <a class="page-card" href="doctor.html">
+        <span class="page-number">03</span>
+        <h2>Review Doctor</h2>
+        <p>Run static review checks against healthy and deliberately risky specs, with real findings from <code>run_static</code>.</p>
+        <span class="page-link">Open Review Doctor →</span>
+      </a>
+      <a class="page-card" href="console.html">
+        <span class="page-number">04</span>
+        <h2>Protocol Console</h2>
+        <p>Compose and send JSON-RPC requests, call tools with editable arguments, and inspect real protocol replies and error codes.</p>
+        <span class="page-link">Open Protocol Console →</span>
+      </a>
+      <a class="page-card" href="audit.html">
+        <span class="page-number">05</span>
+        <h2>Audit Trail</h2>
+        <p>Review the hash-chained log, verify it, tamper with one middle entry to see detection, then restore or reset it.</p>
+        <span class="page-link">Open Audit Trail →</span>
+      </a>
+    </div>
+
+    <p class="card-sub" style="margin-top:18px;text-align:center">
+      Runtime boundary: <code>mcpforge</code> and Pyodide run locally in your browser; upstream calls hit a synthetic in-memory Seed Supply API instead of a real external service.
+      <a href="../preview.html" target="_top">Return to the 3D showcase</a>.
+    </p>
+  </main>
+  <script type="module" src="pages.js"></script>
+</body>
+</html>

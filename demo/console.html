@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Protocol Console · mcpforge live demo</title>
+  <meta name="description" content="Send real JSON-RPC messages to an MCP server running in your browser.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body class="demo-body" data-page="console">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell" id="appShell">
+    <div class="nav-scrim" data-nav-close></div>
+    <aside class="app-sidebar" id="appSidebar" aria-label="Product screens">
+      <a class="brand" href="../preview.html" target="_top" aria-label="mcpforge showcase">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5 12 4l7 3.5v9L12 20l-7-3.5z"/><path d="m5 7.5 7 4 7-4M12 11.5V20"/></svg></span>
+        <span><span class="brand-name">mcpforge</span><span class="brand-sub">Live product tour</span></span>
+      </a>
+      <div>
+        <p class="side-label">Workspace</p>
+        <nav class="side-nav" aria-label="Screens">
+          <a class="side-link" data-page="studio" href="studio.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 5l-3 14"/></svg>Spec Studio <kbd>01</kbd></a>
+          <a class="side-link" data-page="catalog" href="catalog.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Tool Explorer <kbd>02</kbd></a>
+          <a class="side-link" data-page="doctor" href="doctor.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Review Doctor <kbd>03</kbd></a>
+          <a class="side-link" data-page="console" href="console.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>Protocol Console <kbd>04</kbd></a>
+          <a class="side-link" data-page="audit" href="audit.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.4 2.8 8.2 7 10 4.2-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Audit Trail <kbd>05</kbd></a>
+        </nav>
+      </div>
+      <div class="sidebar-card">
+        <strong>Real JSON-RPC, real state</strong>
+        <p>Every message goes through <code>McpServerCore.dispatch</code> in Python. Tool calls hit a synthetic in-memory Seed Supply API; schemas and audit logging are the real engine.</p>
+        <a href="../preview.html" target="_top">Back to the showcase →</a>
+      </div>
+    </aside>
+    <div class="app-main">
+      <header class="app-topbar">
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-controls="appSidebar" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="topbar-heading">
+          <span class="topbar-kicker">Screen 04 · Exercise</span>
+          <h1 class="topbar-title">Protocol Console</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="status-pill is-loading" id="engineStatus" role="status" aria-live="polite"><span class="dot"></span><span data-engine-label>Starting Python engine…</span></span>
+        </div>
+      </header>
+      <main class="app-content" id="main">
+        <div class="page-lead">
+          <div>
+            <span class="eyebrow">JSON-RPC workbench</span>
+            <h2>Talk to the server the way an MCP client does.</h2>
+            <p>Start from a preset, edit the arguments, and press Send. Responses come from the real <code>mcpforge.protocol.McpServerCore</code> — including error codes, output validation and audit entries.</p>
+          </div>
+          <span class="chip" id="consoleChip">Waiting for engine…</span>
+        </div>
+
+        <div class="console-grid">
+          <section class="card card-pad" aria-labelledby="composeTitle">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title" id="composeTitle">Compose request</h3>
+                <p class="card-sub">The envelope is JSON-RPC 2.0. Protocol version goes in <code>params._meta</code>.</p>
+              </div>
+            </div>
+            <div class="preset-chips" id="presetChips" role="group" aria-label="Request presets">
+              <button class="filter-chip" type="button" data-preset="discover" aria-pressed="false">server/discover</button>
+              <button class="filter-chip" type="button" data-preset="list" aria-pressed="false">tools/list</button>
+              <button class="filter-chip" type="button" data-preset="ping" aria-pressed="false">ping</button>
+              <button class="filter-chip" type="button" data-preset="list_users" aria-pressed="false">tools/call · list_users</button>
+              <button class="filter-chip" type="button" data-preset="get_product" aria-pressed="false">tools/call · get_product</button>
+              <button class="filter-chip" type="button" data-preset="create_order" aria-pressed="false">tools/call · create_order</button>
+              <button class="filter-chip" type="button" data-preset="unknown" aria-pressed="false">tools/call · unknown tool</button>
+              <button class="filter-chip" type="button" data-preset="initialize" aria-pressed="false">legacy initialize</button>
+              <button class="filter-chip" type="button" data-preset="bad_version" aria-pressed="false">unsupported version</button>
+            </div>
+            <div class="stack">
+              <div class="field-row">
+                <div class="field">
+                  <label for="methodSelect">Method</label>
+                  <select class="select" id="methodSelect">
+                    <option value="server/discover">server/discover</option>
+                    <option value="tools/list">tools/list</option>
+                    <option value="tools/call">tools/call</option>
+                    <option value="ping">ping</option>
+                    <option value="initialize">initialize (legacy)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="toolSelect">Catalog tool shortcut</label>
+                  <div style="display:flex;gap:6px">
+                    <select class="select" id="toolSelect" style="min-width:0"></select>
+                    <button class="btn btn-sm" id="useToolBtn" type="button">Load call</button>
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label for="protocolVersion">Meta protocol version</label>
+                <input class="input" id="protocolVersion" type="text" value="2026-07-28" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="paramsInput">Params (editable JSON)</label>
+                <textarea class="textarea" id="paramsInput" spellcheck="false" rows="8">{
+  "name": "list_users",
+  "arguments": {
+    "limit": 2
+  }
+}</textarea>
+              </div>
+              <div class="studio-actions">
+                <button class="btn btn-primary" id="sendBtn" type="button" disabled>Send request</button>
+                <button class="btn btn-ghost" id="clearHistoryBtn" type="button">Clear history</button>
+                <span class="hint">Ctrl / Cmd + Enter</span>
+              </div>
+            </div>
+            <div id="consoleError" aria-live="polite"></div>
+          </section>
+
+          <section class="card card-pad" aria-labelledby="responseTitle">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title" id="responseTitle">Response</h3>
+                <p class="card-sub" id="responseSub">Send a request to see the JSON-RPC reply.</p>
+              </div>
+              <button class="btn btn-sm" id="copyResponse" type="button" disabled>Copy</button>
+            </div>
+            <div class="response-meta" id="responseMeta"><span class="chip">No request yet</span></div>
+            <div class="response-tabs segmented" id="responseTabs" role="group" aria-label="Response view">
+              <button type="button" data-view="pretty" aria-pressed="true">Pretty reply</button>
+              <button type="button" data-view="raw" aria-pressed="false">Request + reply</button>
+            </div>
+            <pre class="code-block response-view" id="responsePre" tabindex="0">Send server/discover, tools/list, ping or a tool call to inspect the real reply.</pre>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:16px;margin-bottom:8px">
+              <h3 class="card-title" style="margin:0">Request history</h3>
+              <span class="chip" id="historyCount">0 sent</span>
+            </div>
+            <div class="history-list" id="historyList">
+              <p class="card-sub" style="margin:0">No requests yet. Try <strong>server/discover</strong> first.</p>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <noscript><p class="noscript-note">This live demo needs JavaScript to send JSON-RPC requests.</p></noscript>
+  <script type="module" src="console.js"></script>
+</body>
+</html>

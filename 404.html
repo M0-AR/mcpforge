@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found · mcpforge</title>
+  <meta name="robots" content="noindex">
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #08211f; color: #f4faf8; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 24px; }
+    main { max-width: 34rem; text-align: center; }
+    .mark { width: 64px; height: 64px; border-radius: 18px; margin: 0 auto 20px; display: grid; place-items: center; background: linear-gradient(135deg, #13b89a, #08705f); font-weight: 800; font-size: 30px; color: #fff; }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0 0 12px; }
+    p { color: #b8d4cf; margin: 0 0 20px; }
+    a.btn { display: inline-block; padding: 12px 22px; border-radius: 999px; background: #c8f169; color: #08211f; font-weight: 700; text-decoration: none; }
+    a.btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark" aria-hidden="true">m</div>
+    <h1>404 — that page is not here.</h1>
+    <p>The showcase is still available. If you followed an old link, this button takes you to the right place for this site.</p>
+    <a class="btn" id="homeLink" href="preview.html">Open the interactive demo</a>
+  </main>
+  <script>
+    (function () {
+      if (location.protocol === "file:") return;
+      var parts = location.pathname.split("/").filter(Boolean);
+      function probe(i) {
+        if (i < 0) return;
+        var base = "/" + parts.slice(0, i).join("/") + (i ? "/" : "");
+        var candidate = base + "preview.html";
+        fetch(candidate, { method: "HEAD" }).then(function (r) {
+          if (r.ok) {
+            var link = document.getElementById("homeLink");
+            if (link) link.href = candidate;
+            if (!/preview\.html$/.test(location.pathname)) location.replace(candidate + location.search + location.hash);
+          } else {
+            probe(i - 1);
+          }
+        }).catch(function () { probe(i - 1); });
+      }
+      probe(parts.length);
+    })();
+  </script>
+</body>
+</html>

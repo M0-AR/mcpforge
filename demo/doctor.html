@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review Doctor · mcpforge live demo</title>
+  <meta name="description" content="Run real static review checks against an OpenAPI-derived MCP catalog.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body class="demo-body" data-page="doctor">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell" id="appShell">
+    <div class="nav-scrim" data-nav-close></div>
+    <aside class="app-sidebar" id="appSidebar" aria-label="Product screens">
+      <a class="brand" href="../preview.html" target="_top" aria-label="mcpforge showcase">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5 12 4l7 3.5v9L12 20l-7-3.5z"/><path d="m5 7.5 7 4 7-4M12 11.5V20"/></svg></span>
+        <span><span class="brand-name">mcpforge</span><span class="brand-sub">Live product tour</span></span>
+      </a>
+      <div>
+        <p class="side-label">Workspace</p>
+        <nav class="side-nav" aria-label="Screens">
+          <a class="side-link" data-page="studio" href="studio.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 5l-3 14"/></svg>Spec Studio <kbd>01</kbd></a>
+          <a class="side-link" data-page="catalog" href="catalog.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Tool Explorer <kbd>02</kbd></a>
+          <a class="side-link" data-page="doctor" href="doctor.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Review Doctor <kbd>03</kbd></a>
+          <a class="side-link" data-page="console" href="console.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>Protocol Console <kbd>04</kbd></a>
+          <a class="side-link" data-page="audit" href="audit.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.4 2.8 8.2 7 10 4.2-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Audit Trail <kbd>05</kbd></a>
+        </nav>
+      </div>
+      <div class="sidebar-card">
+        <strong>Static review, zero network</strong>
+        <p>The doctor reads your generated catalog only — no live upstream requests are made. It flags prompt-injection patterns, catch-all tools, unsafe base URLs and schema debt.</p>
+        <a href="../preview.html" target="_top">Back to the showcase →</a>
+      </div>
+    </aside>
+    <div class="app-main">
+      <header class="app-topbar">
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-controls="appSidebar" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="topbar-heading">
+          <span class="topbar-kicker">Screen 03 · Review</span>
+          <h1 class="topbar-title">Review Doctor</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="status-pill is-loading" id="engineStatus" role="status" aria-live="polite"><span class="dot"></span><span data-engine-label>Starting Python engine…</span></span>
+        </div>
+      </header>
+      <main class="app-content" id="main">
+        <div class="page-lead">
+          <div>
+            <span class="eyebrow">Pre-publish checks</span>
+            <h2>Catch fragile tool surfaces before a model sees them.</h2>
+            <p>Doctor runs the real static checks from <code>mcpforge.doctor.run_static</code>. Pick a scenario to see how the score changes — the published catalog stays untouched.</p>
+          </div>
+          <span class="chip" id="scenarioChip">Loading…</span>
+        </div>
+
+        <div class="doctor-grid">
+          <div>
+            <section class="card card-pad" aria-labelledby="scenarioTitle" style="margin-bottom:14px">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title" id="scenarioTitle">Review scenarios</h3>
+                  <p class="card-sub">Each scenario forges a real Python catalog from a different spec.</p>
+                </div>
+              </div>
+              <div class="scenario-list" id="scenarioList">
+                <button class="scenario-btn" type="button" data-scenario="seed" aria-pressed="false">
+                  <span class="scenario-icon" aria-hidden="true">✓</span>
+                  <span><strong>Seed Supply API</strong><small>13 operations · healthy baseline with one auth warning</small></span>
+                </button>
+                <button class="scenario-btn" type="button" data-scenario="injection" aria-pressed="false">
+                  <span class="scenario-icon" aria-hidden="true">!</span>
+                  <span><strong>Prompt injection in metadata</strong><small>Poisoned instructions and tool description</small></span>
+                </button>
+                <button class="scenario-btn" type="button" data-scenario="catchall" aria-pressed="false">
+                  <span class="scenario-icon" aria-hidden="true">⛔</span>
+                  <span><strong>Catch-all request tool</strong><small>A generic <code>api_request</code> helper</small></span>
+                </button>
+                <button class="scenario-btn" type="button" data-scenario="nobase" aria-pressed="false">
+                  <span class="scenario-icon" aria-hidden="true">?</span>
+                  <span><strong>Missing base URL</strong><small>No <code>servers[0].url</code> and no flag</small></span>
+                </button>
+                <button class="scenario-btn" type="button" data-scenario="empty" aria-pressed="false">
+                  <span class="scenario-icon" aria-hidden="true">∅</span>
+                  <span><strong>Zero tools selected</strong><small>A filter that matches no operation</small></span>
+                </button>
+              </div>
+            </section>
+            <div class="note-banner">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+              <span>Only static checks run here. The full CLI adds <code>doctor live</code> probes for reachability, <code>server/discover</code>, <code>tools/list</code>, and <code>ping</code>.</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="health-card" id="healthCard" aria-live="polite">
+              <div class="score-ring" id="scoreRing" style="--score:0"><span class="score-number" id="scoreNumber">–</span></div>
+              <div class="health-copy">
+                <h3 id="healthTitle">Running checks…</h3>
+                <p id="healthSummary">The Python doctor is inspecting the catalog.</p>
+                <div class="level-counts" id="levelCounts"></div>
+              </div>
+            </div>
+            <section class="card card-pad" aria-labelledby="findingsTitle">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title" id="findingsTitle">Findings</h3>
+                  <p class="card-sub" id="findingsSub">Level-filtered results from <code>run_static</code>.</p>
+                </div>
+                <div class="segmented" id="levelFilter" role="group" aria-label="Filter findings by level">
+                  <button type="button" data-level="" aria-pressed="true">All</button>
+                  <button type="button" data-level="FAIL" aria-pressed="false">FAIL</button>
+                  <button type="button" data-level="WARN" aria-pressed="false">WARN</button>
+                  <button type="button" data-level="PASS" aria-pressed="false">PASS</button>
+                  <button type="button" data-level="INFO" aria-pressed="false">INFO</button>
+                </div>
+              </div>
+              <div class="findings-list" id="findingsList">
+                <div class="empty-state"><span class="spinner" aria-hidden="true"></span><strong>Starting the engine</strong><p>Loading mcpforge into the browser.</p></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <noscript><p class="noscript-note">This live demo needs JavaScript to run the static doctor checks.</p></noscript>
+  <script type="module" src="doctor.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tool Explorer · mcpforge live demo</title>
+  <meta name="description" content="Search, filter and inspect every generated MCP tool, schema and annotation.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body class="demo-body" data-page="catalog">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell" id="appShell">
+    <div class="nav-scrim" data-nav-close></div>
+    <aside class="app-sidebar" id="appSidebar" aria-label="Product screens">
+      <a class="brand" href="../preview.html" target="_top" aria-label="mcpforge showcase">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5 12 4l7 3.5v9L12 20l-7-3.5z"/><path d="m5 7.5 7 4 7-4M12 11.5V20"/></svg></span>
+        <span><span class="brand-name">mcpforge</span><span class="brand-sub">Live product tour</span></span>
+      </a>
+      <div>
+        <p class="side-label">Workspace</p>
+        <nav class="side-nav" aria-label="Screens">
+          <a class="side-link" data-page="studio" href="studio.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 5l-3 14"/></svg>Spec Studio <kbd>01</kbd></a>
+          <a class="side-link" data-page="catalog" href="catalog.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Tool Explorer <kbd>02</kbd></a>
+          <a class="side-link" data-page="doctor" href="doctor.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Review Doctor <kbd>03</kbd></a>
+          <a class="side-link" data-page="console" href="console.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>Protocol Console <kbd>04</kbd></a>
+          <a class="side-link" data-page="audit" href="audit.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.4 2.8 8.2 7 10 4.2-1.8 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Audit Trail <kbd>05</kbd></a>
+        </nav>
+      </div>
+      <div class="sidebar-card">
+        <strong>One operation, one tool</strong>
+        <p>No catch-all “call any endpoint” helper. Names, descriptions and annotations are generated from the spec itself.</p>
+        <a href="../preview.html" target="_top">Back to the showcase →</a>
+      </div>
+    </aside>
+    <div class="app-main">
+      <header class="app-topbar">
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-controls="appSidebar" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="topbar-heading">
+          <span class="topbar-kicker">Screen 02 · Explore</span>
+          <h1 class="topbar-title">Tool Explorer</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="status-pill is-loading" id="engineStatus" role="status" aria-live="polite"><span class="dot"></span><span data-engine-label>Starting Python engine…</span></span>
+          <button class="btn btn-sm btn-primary" id="openConsole" type="button">Open Console</button>
+        </div>
+      </header>
+      <main class="app-content" id="main">
+        <div class="page-lead">
+          <div>
+            <span class="eyebrow">Generated surface</span>
+            <h2>Every operation becomes a typed, inspectable MCP tool.</h2>
+            <p>Search by name, filter by HTTP method or resource group, and open any tool to read its annotations, parameters, input schema and output schema.</p>
+          </div>
+          <span class="chip" id="catalogTitleChip">Loading catalog…</span>
+        </div>
+
+        <div class="kpi-row" id="kpiRow" aria-label="Catalog summary"></div>
+
+        <section class="card card-pad chart-card" aria-labelledby="chartTitle">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title" id="chartTitle">Tools by resource group</h3>
+              <p class="card-sub">Click a bar to filter the catalog. The chart scrolls horizontally when the surface grows.</p>
+            </div>
+            <span class="chip" id="chartHint">All groups</span>
+          </div>
+          <div class="chart-scroll">
+            <div class="bar-chart" id="groupChart" role="group" aria-label="Tools by resource group"></div>
+          </div>
+        </section>
+
+        <div class="catalog-grid">
+          <section class="card card-pad" aria-label="Tool catalog">
+            <div class="filter-bar">
+              <label class="field-label" for="toolSearch">Search tools</label>
+              <input class="input" id="toolSearch" type="search" placeholder="Search name, path, title or description…" autocomplete="off">
+              <div class="filter-chips" id="methodChips" role="group" aria-label="Filter by HTTP method"></div>
+            </div>
+            <div class="card-head" style="margin-bottom:9px">
+              <p class="card-sub" id="listCaption" style="margin:0">Loading tools…</p>
+              <button class="btn btn-sm btn-ghost" id="clearFilters" type="button" hidden>Clear filters</button>
+            </div>
+            <div class="catalog-list" id="catalogList"></div>
+          </section>
+
+          <section class="card card-pad detail-pane" id="toolDetail" aria-label="Selected tool details" aria-live="polite">
+            <div class="empty-state"><span class="spinner" aria-hidden="true"></span><strong>Loading tool details</strong></div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <noscript><p class="noscript-note">This live demo needs JavaScript to inspect the generated catalog.</p></noscript>
+  <script type="module" src="catalog.js"></script>
+</body>
+</html>

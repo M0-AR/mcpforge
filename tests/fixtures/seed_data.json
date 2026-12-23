@@ -1,0 +1,2950 @@
+{
+  "meta": {
+    "seed": 20260728,
+    "schema_version": 1,
+    "currency": "USD",
+    "generated_at": "2026-07-28T00:00:00Z"
+  },
+  "users": [
+    {
+      "id": "usr_0001",
+      "name": "Ada Lovelace",
+      "email": "user0001@seed.example.test",
+      "role": "admin",
+      "active": true,
+      "tags": [
+        "beta"
+      ],
+      "locale": "en_US",
+      "created_at": "2026-01-01T07:13:00Z",
+      "profile": {
+        "timezone": "UTC",
+        "marketing_opt_in": false
+      }
+    },
+    {
+      "id": "usr_0002",
+      "name": "Grace Hopper",
+      "email": "user0002@seed.example.test",
+      "role": "editor",
+      "active": true,
+      "tags": [
+        "alpha",
+        "partner"
+      ],
+      "locale": "de_DE",
+      "created_at": "2026-01-01T14:26:00Z",
+      "profile": {
+        "timezone": "UTC",
+        "marketing_opt_in": false
+      }
+    },
+    {
+      "id": "usr_0003",
+      "name": "Alan Turing",
+      "email": "user0003@seed.example.test",
+      "role": "viewer",
+      "active": true,
+      "tags": [
+        "beta",
+        "partner",
+        "vip"
+      ],
+      "locale": "zh_CN",
+      "created_at": "2026-01-01T21:39:00Z",
+      "profile": {
+        "timezone": "Europe/Berlin",
+        "marketing_opt_in": false
+      }
+    },
+    {
+      "id": "usr_0004",
+      "name": "Katherine Johnson",
+      "email": "user0004@seed.example.test",
+      "role": "admin",
+      "active": true,
+      "tags": [],
+      "locale": "ar_SA",
+      "created_at": "2026-01-02T04:52:00Z",
+      "profile": {
+        "timezone": "UTC",
+        "marketing_opt_in": false
+      }
+    },
+    {
+      "id": "usr_0005",
+      "name": "Linus Torvalds",
+      "email": "user0005@seed.example.test",
+      "role": "editor",
+      "active": true,
+      "tags": [
+        "alpha"
+      ],
+      "locale": "fr_FR",
+      "created_at": "2026-01-02T11:05:00Z",
+      "profile": {
+        "timezone": "UTC",
+        "marketing_opt_in": true
+      }
+    },
+    {
+      "id": "usr_0006",
+      "name": "Margaret Hamilton",
+      "email": "user0006@seed.example.test",
+      "role": "viewer",
+      "active": true,
+      "tags": [
+        "legacy",
+        "partner"
+      ],
+      "locale": "es_ES",
+      "created_at": "2026-01-02T18:18:00Z",
+      "profile": {
+        "timezone": "Europe/Berlin",
+        "marketing_opt_in": false
+      }
+    },
+    {
+      "id": "usr_0007",
+      "name": "Ken Thompson",
+      "email": "user0007@seed.example.test",
+      "role": "admin",
+      "active": false,
+      "tags": [
+        "legacy",
+        "newsletter",
+        "vip"
+      ],
+      "locale": "ja_JP",
+      "created_at": "2026-01-03T01:31:00Z",
+      "profile": {
+        "timezone": "UTC",
+        "marketing_opt_in": false
+      }
+    },
+    {
+      "id": "usr_0008",
+      "name": "Barbara Liskov",
+      "email": "user0008@seed.example.test",
+      "role": "editor",
+      "active": true,
+      "tags": [],
+      "locale": "en_GB",
+      "created_at": "2026-01-03T08:44:00Z",
+      "profile": {
+        "timezone": "UTC",
+        "marketing_opt_in": false
+      }
+    },
+    {
+      "id": "usr_0009",
+      "name": "Donald Knuth",
+      "email": "user0009@seed.example.test",
+      "role": "viewer",
+      "active": true,
+      "tags": [
+        "partner"
+      ],
+      "locale": "pt_BR",
+      "created_at": "2026-01-03T15:57:00Z",
+      "profile": {
+        "timezone": "Europe/Berlin",
+        "marketing_opt_in": false
+      }
+    },
+    {
+      "id": "usr_0010",
+      "name": "Radia Perlman",
+      "email": "user0010@seed.example.test",
+      "role": "admin",
+      "active": true,
+      "tags": [
+        "alpha",
+        "vip"
+      ],
+      "locale": "hi_IN",
+      "created_at": "2026-01-03T22:10:00Z",
+      "profile": {
+        "timezone": "UTC",
+        "marketing_opt_in": true
+      }
+    },
+    {
+      "id": "usr_0011",
+      "name": "Tim Berners-Lee",
+      "email": "user0011@seed.example.test",
+      "role": "editor",
+      "active": true,
+      "tags": [
+        "alpha",
+        "beta",
+        "newsletter"
+      ],
+      "locale": "en_US",
+      "created_at": "2026-01-04T05:23:00Z",
+      "profile": {
+        "timezone": "UTC",
+        "marketing_opt_in": false
+      }
+    },
+    {
+      "id": "usr_0012",
+      "name": "Frances Allen",
+      "email": "user0012@seed.example.test",
+      "role": "viewer",
+      "active": true,
+      "tags": [],
+      "locale": "de_DE",
+      "created_at": "2026-01-04T12:36:00Z",
+      "profile": {
+        "timezone": "Europe/Berlin",
+        "marketing_opt_in": false
+      }
+    },
+    {
+      "id": "usr_0013",
+      "name": "Zoë Müller",
+      "email": "user0013@seed.example.test",
+      "role": "admin",
+      "active": true,
+      "tags": [
+        "newsletter"
+      ],
+      "locale": "zh_CN",
+      "created_at": "2026-01-04T19:49:00Z",
+      "profile": {
+        "timezone": "UTC",
+        "marketing_opt_in": false
+      }
+    },
+    {
+      "id": "usr_0014",
+      "name": "李雷",
+      "email": "user0014@seed.example.test",
+      "role": "editor",
+      "active": false,
+      "tags": [
+        "beta",
+        "vip"
+      ],
+      "locale": "ar_SA",
+      "created_at": "2026-01-05T02:02:00Z",
+      "profile": {
+        "timezone": "UTC",
+        "marketing_opt_in": false
+      }
+    },
+    {
+      "id": "usr_0015",
+      "name": "محمد العلي",
+      "email": "user0015@seed.example.test",
+      "role": "viewer",
+      "active": true,
+      "tags": [
+        "beta",
+        "legacy",
+        "vip"
+      ],
+      "locale": "fr_FR",
+      "created_at": "2026-01-05T09:15:00Z",
+      "profile": {
+        "timezone": "Europe/Berlin",
+        "marketing_opt_in": true
+      }
+    },
+    {
+      "id": "usr_0016",
+      "name": "Renée O'Connor",
+      "email": "user0016@seed.example.test",
+      "role": "admin",
+      "active": true,
+      "tags": [],
+      "locale": "es_ES",
+      "created_at": "2026-01-05T16:28:00Z",
+      "profile": {
+        "timezone": "UTC",
+        "marketing_opt_in": false
+      }
+    },
+    {
+      "id": "usr_0017",
+      "name": "Sofia Rossi",
+      "email": "user0017@seed.example.test",
+      "role": "editor",
+      "active": true,
+      "tags": [
+        "newsletter"
+      ],
+      "locale": "ja_JP",
+      "created_at": "2026-01-05T23:41:00Z",
+      "profile": {
+        "timezone": "UTC",
+        "marketing_opt_in": false
+      }
+    },
+    {
+      "id": "usr_0018",
+      "name": "Hiroshi Tanaka",
+      "email": "user0018@seed.example.test",
+      "role": "viewer",
+      "active": true,
+      "tags": [
+        "alpha",
+        "newsletter"
+      ],
+      "locale": "en_GB",
+      "created_at": "2026-01-06T06:54:00Z",
+      "profile": {
+        "timezone": "Europe/Berlin",
+        "marketing_opt_in": false
+      }
+    },
+    {
+      "id": "usr_0019",
+      "name": "Amara Okafor",
+      "email": "user0019@seed.example.test",
+      "role": "admin",
+      "active": true,
+      "tags": [
+        "beta",
+        "legacy",
+        "vip"
+      ],
+      "locale": "pt_BR",
+      "created_at": "2026-01-06T13:07:00Z",
+      "profile": {
+        "timezone": "UTC",
+        "marketing_opt_in": false
+      }
+    },
+    {
+      "id": "usr_0020",
+      "name": "Lucía García",
+      "email": "user0020@seed.example.test",
+      "role": "editor",
+      "active": true,
+      "tags": [],
+      "locale": "hi_IN",
+      "created_at": "2026-01-06T20:20:00Z",
+      "profile": {
+        "timezone": "UTC",
+        "marketing_opt_in": true
+      }
+    },
+    {
+      "id": "usr_0021",
+      "name": "Nadia Petrova",
+      "email": "user0021@seed.example.test",
+      "role": "viewer",
+      "active": false,
+      "tags": [
+        "vip"
+      ],
+      "locale": "en_US",
+      "created_at": "2026-01-07T03:33:00Z",
+      "profile": {
+        "timezone": "Europe/Berlin",
+        "marketing_opt_in": false
+      }
+    },
+    {
+      "id": "usr_0022",
+      "name": "Oluwaseun Adeyemi",
+      "email": "user0022@seed.example.test",
+      "role": "admin",
+      "active": true,
+      "tags": [
+        "legacy",
+        "newsletter"
+      ],
+      "locale": "de_DE",
+      "created_at": "2026-01-07T10:46:00Z",
+      "profile": {
+        "timezone": "UTC",
+        "marketing_opt_in": false
+      }
+    },
+    {
+      "id": "usr_0023",
+      "name": "Priya Sharma",
+      "email": "user0023@seed.example.test",
+      "role": "editor",
+      "active": true,
+      "tags": [
+        "beta",
+        "legacy",
+        "partner"
+      ],
+      "locale": "zh_CN",
+      "created_at": "2026-01-07T17:59:00Z",
+      "profile": {
+        "timezone": "UTC",
+        "marketing_opt_in": false
+      }
+    },
+    {
+      "id": "usr_0024",
+      "name": "Mateo Silva",
+      "email": "user0024@seed.example.test",
+      "role": "viewer",
+      "active": true,
+      "tags": [],
+      "locale": "ar_SA",
+      "created_at": "2026-01-08T00:12:00Z",
+      "profile": {
+        "timezone": "Europe/Berlin",
+        "marketing_opt_in": false
+      }
+    }
+  ],
+  "products": [
+    {
+      "id": "prd_0001",
+      "sku": "SKU-ELE-0001",
+      "name": "Aurora Speaker 0001",
+      "category": "electronics",
+      "price_cents": 33648,
+      "stock": 28,
+      "active": true,
+      "tags": [
+        "sale"
+      ],
+      "attributes": {
+        "color": "black",
+        "weight_grams": 1079,
+        "warranty_months": 24,
+        "fragile": false
+      },
+      "created_at": "2026-01-01T03:17:00Z"
+    },
+    {
+      "id": "prd_0002",
+      "sku": "SKU-HOM-0002",
+      "name": "Breeze Charger 0002",
+      "category": "home",
+      "price_cents": 9527,
+      "stock": 77,
+      "active": true,
+      "tags": [
+        "bundle",
+        "limited"
+      ],
+      "attributes": {
+        "color": "blue",
+        "weight_grams": 2139,
+        "warranty_months": 0,
+        "fragile": false
+      },
+      "created_at": "2026-01-01T06:34:00Z"
+    },
+    {
+      "id": "prd_0003",
+      "sku": "SKU-KIT-0003",
+      "name": "Cedar Pack 0003",
+      "category": "kitchen",
+      "price_cents": 42246,
+      "stock": 117,
+      "active": true,
+      "tags": [],
+      "attributes": {
+        "color": "green",
+        "weight_grams": 3302,
+        "warranty_months": 6,
+        "fragile": false
+      },
+      "created_at": "2026-01-01T09:51:00Z"
+    },
+    {
+      "id": "prd_0004",
+      "sku": "SKU-OUT-0004",
+      "name": "Café Grinder",
+      "category": "outdoors",
+      "price_cents": 23578,
+      "stock": 20,
+      "active": true,
+      "tags": [
+        "eco"
+      ],
+      "attributes": {
+        "color": "red",
+        "weight_grams": 3671,
+        "warranty_months": 0,
+        "fragile": false
+      },
+      "created_at": "2026-01-01T12:08:00Z"
+    },
+    {
+      "id": "prd_0005",
+      "sku": "SKU-OFF-0005",
+      "name": "Ember Lamp 0005",
+      "category": "office",
+      "price_cents": 26817,
+      "stock": 0,
+      "active": true,
+      "tags": [
+        "limited",
+        "new"
+      ],
+      "attributes": {
+        "color": "silver",
+        "weight_grams": 2875,
+        "warranty_months": 12,
+        "fragile": false
+      },
+      "created_at": "2026-01-01T15:25:00Z"
+    },
+    {
+      "id": "prd_0006",
+      "sku": "SKU-ACC-0006",
+      "name": "Fjord Bottle 0006",
+      "category": "accessories",
+      "price_cents": 46143,
+      "stock": 43,
+      "active": true,
+      "tags": [],
+      "attributes": {
+        "color": "white",
+        "weight_grams": 1667,
+        "warranty_months": 0,
+        "fragile": true
+      },
+      "created_at": "2026-01-01T18:42:00Z"
+    },
+    {
+      "id": "prd_0007",
+      "sku": "SKU-ELE-0007",
+      "name": "Grove Stool 0007",
+      "category": "electronics",
+      "price_cents": 31222,
+      "stock": 65,
+      "active": true,
+      "tags": [
+        "sale"
+      ],
+      "attributes": {
+        "color": "black",
+        "weight_grams": 4124,
+        "warranty_months": 12,
+        "fragile": false
+      },
+      "created_at": "2026-01-01T21:59:00Z"
+    },
+    {
+      "id": "prd_0008",
+      "sku": "SKU-HOM-0008",
+      "name": "Harbor Desk 0008",
+      "category": "home",
+      "price_cents": 19548,
+      "stock": 94,
+      "active": true,
+      "tags": [
+        "eco",
+        "new"
+      ],
+      "attributes": {
+        "color": "blue",
+        "weight_grams": 4451,
+        "warranty_months": 24,
+        "fragile": false
+      },
+      "created_at": "2026-01-02T00:16:00Z"
+    },
+    {
+      "id": "prd_0009",
+      "sku": "SKU-KIT-0009",
+      "name": "Indigo Sensor 0009",
+      "category": "kitchen",
+      "price_cents": 4849,
+      "stock": 23,
+      "active": true,
+      "tags": [],
+      "attributes": {
+        "color": "green",
+        "weight_grams": 2883,
+        "warranty_months": 0,
+        "fragile": false
+      },
+      "created_at": "2026-01-02T03:33:00Z"
+    },
+    {
+      "id": "prd_0010",
+      "sku": "SKU-OUT-0010",
+      "name": "Juniper Mug 0010",
+      "category": "outdoors",
+      "price_cents": 16252,
+      "stock": 46,
+      "active": true,
+      "tags": [
+        "bundle"
+      ],
+      "attributes": {
+        "color": "red",
+        "weight_grams": 352,
+        "warranty_months": 6,
+        "fragile": false
+      },
+      "created_at": "2026-01-02T06:50:00Z"
+    },
+    {
+      "id": "prd_0011",
+      "sku": "SKU-OFF-0011",
+      "name": "茶筅 Gift Set",
+      "category": "office",
+      "price_cents": 28895,
+      "stock": 105,
+      "active": true,
+      "tags": [
+        "limited",
+        "new"
+      ],
+      "attributes": {
+        "color": "silver",
+        "weight_grams": 795,
+        "warranty_months": 6,
+        "fragile": false
+      },
+      "created_at": "2026-01-02T09:07:00Z"
+    },
+    {
+      "id": "prd_0012",
+      "sku": "SKU-ACC-0012",
+      "name": "Lumen Kit 0012",
+      "category": "accessories",
+      "price_cents": 14296,
+      "stock": 57,
+      "active": true,
+      "tags": [],
+      "attributes": {
+        "color": "white",
+        "weight_grams": 3504,
+        "warranty_months": 6,
+        "fragile": true
+      },
+      "created_at": "2026-01-02T12:24:00Z"
+    },
+    {
+      "id": "prd_0013",
+      "sku": "SKU-ELE-0013",
+      "name": "Aurora Speaker 0013",
+      "category": "electronics",
+      "price_cents": 9825,
+      "stock": 87,
+      "active": true,
+      "tags": [
+        "sale"
+      ],
+      "attributes": {
+        "color": "black",
+        "weight_grams": 213,
+        "warranty_months": 12,
+        "fragile": false
+      },
+      "created_at": "2026-01-02T15:41:00Z"
+    },
+    {
+      "id": "prd_0014",
+      "sku": "SKU-HOM-0014",
+      "name": "Breeze Charger 0014",
+      "category": "home",
+      "price_cents": 14063,
+      "stock": 47,
+      "active": true,
+      "tags": [
+        "bundle",
+        "limited"
+      ],
+      "attributes": {
+        "color": "blue",
+        "weight_grams": 794,
+        "warranty_months": 6,
+        "fragile": false
+      },
+      "created_at": "2026-01-02T18:58:00Z"
+    },
+    {
+      "id": "prd_0015",
+      "sku": "SKU-KIT-0015",
+      "name": "Cedar Pack 0015",
+      "category": "kitchen",
+      "price_cents": 20193,
+      "stock": 20,
+      "active": true,
+      "tags": [],
+      "attributes": {
+        "color": "green",
+        "weight_grams": 2555,
+        "warranty_months": 6,
+        "fragile": false
+      },
+      "created_at": "2026-01-02T21:15:00Z"
+    },
+    {
+      "id": "prd_0016",
+      "sku": "SKU-OUT-0016",
+      "name": "Delta Notebook 0016",
+      "category": "outdoors",
+      "price_cents": 10722,
+      "stock": 69,
+      "active": true,
+      "tags": [
+        "eco"
+      ],
+      "attributes": {
+        "color": "red",
+        "weight_grams": 4423,
+        "warranty_months": 6,
+        "fragile": false
+      },
+      "created_at": "2026-01-03T00:32:00Z"
+    },
+    {
+      "id": "prd_0017",
+      "sku": "SKU-OFF-0017",
+      "name": "Crème Brûlée Torch",
+      "category": "office",
+      "price_cents": 10868,
+      "stock": 34,
+      "active": true,
+      "tags": [
+        "bundle",
+        "sale"
+      ],
+      "attributes": {
+        "color": "silver",
+        "weight_grams": 2820,
+        "warranty_months": 6,
+        "fragile": false
+      },
+      "created_at": "2026-01-03T03:49:00Z"
+    },
+    {
+      "id": "prd_0018",
+      "sku": "SKU-ACC-0018",
+      "name": "Fjord Bottle 0018",
+      "category": "accessories",
+      "price_cents": 44398,
+      "stock": 68,
+      "active": true,
+      "tags": [],
+      "attributes": {
+        "color": "white",
+        "weight_grams": 560,
+        "warranty_months": 24,
+        "fragile": true
+      },
+      "created_at": "2026-01-03T06:06:00Z"
+    },
+    {
+      "id": "prd_0019",
+      "sku": "SKU-ELE-0019",
+      "name": "Grove Stool 0019",
+      "category": "electronics",
+      "price_cents": 10949,
+      "stock": 78,
+      "active": true,
+      "tags": [
+        "bundle"
+      ],
+      "attributes": {
+        "color": "black",
+        "weight_grams": 1614,
+        "warranty_months": 6,
+        "fragile": false
+      },
+      "created_at": "2026-01-03T09:23:00Z"
+    },
+    {
+      "id": "prd_0020",
+      "sku": "SKU-HOM-0020",
+      "name": "Harbor Desk 0020",
+      "category": "home",
+      "price_cents": 31359,
+      "stock": 51,
+      "active": true,
+      "tags": [
+        "bundle",
+        "eco"
+      ],
+      "attributes": {
+        "color": "blue",
+        "weight_grams": 2034,
+        "warranty_months": 6,
+        "fragile": false
+      },
+      "created_at": "2026-01-03T12:40:00Z"
+    },
+    {
+      "id": "prd_0021",
+      "sku": "SKU-KIT-0021",
+      "name": "Indigo Sensor 0021",
+      "category": "kitchen",
+      "price_cents": 23247,
+      "stock": 43,
+      "active": true,
+      "tags": [],
+      "attributes": {
+        "color": "green",
+        "weight_grams": 2830,
+        "warranty_months": 24,
+        "fragile": false
+      },
+      "created_at": "2026-01-03T15:57:00Z"
+    },
+    {
+      "id": "prd_0022",
+      "sku": "SKU-OUT-0022",
+      "name": "Juniper Mug 0022",
+      "category": "outdoors",
+      "price_cents": 19379,
+      "stock": 30,
+      "active": true,
+      "tags": [
+        "limited"
+      ],
+      "attributes": {
+        "color": "red",
+        "weight_grams": 550,
+        "warranty_months": 12,
+        "fragile": false
+      },
+      "created_at": "2026-01-03T18:14:00Z"
+    },
+    {
+      "id": "prd_0023",
+      "sku": "SKU-OFF-0023",
+      "name": "Kestrel Chair 0023",
+      "category": "office",
+      "price_cents": 48915,
+      "stock": 0,
+      "active": true,
+      "tags": [
+        "bundle",
+        "eco"
+      ],
+      "attributes": {
+        "color": "silver",
+        "weight_grams": 3540,
+        "warranty_months": 6,
+        "fragile": false
+      },
+      "created_at": "2026-01-03T21:31:00Z"
+    },
+    {
+      "id": "prd_0024",
+      "sku": "SKU-ACC-0024",
+      "name": "Lumen Kit 0024",
+      "category": "accessories",
+      "price_cents": 37545,
+      "stock": 46,
+      "active": true,
+      "tags": [],
+      "attributes": {
+        "color": "white",
+        "weight_grams": 2520,
+        "warranty_months": 24,
+        "fragile": true
+      },
+      "created_at": "2026-01-04T00:48:00Z"
+    },
+    {
+      "id": "prd_0025",
+      "sku": "SKU-ELE-0025",
+      "name": "Aurora Speaker 0025",
+      "category": "electronics",
+      "price_cents": 21125,
+      "stock": 0,
+      "active": true,
+      "tags": [
+        "bundle"
+      ],
+      "attributes": {
+        "color": "black",
+        "weight_grams": 2992,
+        "warranty_months": 24,
+        "fragile": false
+      },
+      "created_at": "2026-01-04T03:05:00Z"
+    },
+    {
+      "id": "prd_0026",
+      "sku": "SKU-HOM-0026",
+      "name": "Breeze Charger 0026",
+      "category": "home",
+      "price_cents": 33020,
+      "stock": 0,
+      "active": true,
+      "tags": [
+        "bundle",
+        "new"
+      ],
+      "attributes": {
+        "color": "blue",
+        "weight_grams": 2446,
+        "warranty_months": 6,
+        "fragile": false
+      },
+      "created_at": "2026-01-04T06:22:00Z"
+    },
+    {
+      "id": "prd_0027",
+      "sku": "SKU-KIT-0027",
+      "name": "Cedar Pack 0027",
+      "category": "kitchen",
+      "price_cents": 25059,
+      "stock": 109,
+      "active": true,
+      "tags": [],
+      "attributes": {
+        "color": "green",
+        "weight_grams": 1088,
+        "warranty_months": 6,
+        "fragile": false
+      },
+      "created_at": "2026-01-04T09:39:00Z"
+    },
+    {
+      "id": "prd_0028",
+      "sku": "SKU-OUT-0028",
+      "name": "Delta Notebook 0028",
+      "category": "outdoors",
+      "price_cents": 34594,
+      "stock": 50,
+      "active": true,
+      "tags": [
+        "limited"
+      ],
+      "attributes": {
+        "color": "red",
+        "weight_grams": 793,
+        "warranty_months": 6,
+        "fragile": false
+      },
+      "created_at": "2026-01-04T12:56:00Z"
+    },
+    {
+      "id": "prd_0029",
+      "sku": "SKU-OFF-0029",
+      "name": "Ember Lamp 0029",
+      "category": "office",
+      "price_cents": 45062,
+      "stock": 17,
+      "active": true,
+      "tags": [
+        "eco",
+        "sale"
+      ],
+      "attributes": {
+        "color": "silver",
+        "weight_grams": 3551,
+        "warranty_months": 6,
+        "fragile": false
+      },
+      "created_at": "2026-01-04T15:13:00Z"
+    },
+    {
+      "id": "prd_0030",
+      "sku": "SKU-ACC-0030",
+      "name": "Fjord Bottle 0030",
+      "category": "accessories",
+      "price_cents": 31310,
+      "stock": 116,
+      "active": true,
+      "tags": [],
+      "attributes": {
+        "color": "white",
+        "weight_grams": 4040,
+        "warranty_months": 0,
+        "fragile": true
+      },
+      "created_at": "2026-01-04T18:30:00Z"
+    },
+    {
+      "id": "prd_0031",
+      "sku": "SKU-ELE-0031",
+      "name": "Grove Stool 0031",
+      "category": "electronics",
+      "price_cents": 46365,
+      "stock": 69,
+      "active": false,
+      "tags": [
+        "new"
+      ],
+      "attributes": {
+        "color": "black",
+        "weight_grams": 843,
+        "warranty_months": 6,
+        "fragile": false
+      },
+      "created_at": "2026-01-04T21:47:00Z"
+    },
+    {
+      "id": "prd_0032",
+      "sku": "SKU-HOM-0032",
+      "name": "Harbor Desk 0032",
+      "category": "home",
+      "price_cents": 14241,
+      "stock": 99,
+      "active": true,
+      "tags": [
+        "limited",
+        "sale"
+      ],
+      "attributes": {
+        "color": "blue",
+        "weight_grams": 3667,
+        "warranty_months": 12,
+        "fragile": false
+      },
+      "created_at": "2026-01-05T00:04:00Z"
+    },
+    {
+      "id": "prd_0033",
+      "sku": "SKU-KIT-0033",
+      "name": "Indigo Sensor 0033",
+      "category": "kitchen",
+      "price_cents": 22163,
+      "stock": 70,
+      "active": true,
+      "tags": [],
+      "attributes": {
+        "color": "green",
+        "weight_grams": 4154,
+        "warranty_months": 24,
+        "fragile": false
+      },
+      "created_at": "2026-01-05T03:21:00Z"
+    },
+    {
+      "id": "prd_0034",
+      "sku": "SKU-OUT-0034",
+      "name": "Juniper Mug 0034",
+      "category": "outdoors",
+      "price_cents": 29621,
+      "stock": 79,
+      "active": true,
+      "tags": [
+        "limited"
+      ],
+      "attributes": {
+        "color": "red",
+        "weight_grams": 3086,
+        "warranty_months": 0,
+        "fragile": false
+      },
+      "created_at": "2026-01-05T06:38:00Z"
+    },
+    {
+      "id": "prd_0035",
+      "sku": "SKU-OFF-0035",
+      "name": "Kestrel Chair 0035",
+      "category": "office",
+      "price_cents": 11551,
+      "stock": 92,
+      "active": true,
+      "tags": [
+        "eco",
+        "sale"
+      ],
+      "attributes": {
+        "color": "silver",
+        "weight_grams": 477,
+        "warranty_months": 24,
+        "fragile": false
+      },
+      "created_at": "2026-01-05T09:55:00Z"
+    },
+    {
+      "id": "prd_0036",
+      "sku": "SKU-ACC-0036",
+      "name": "Lumen Kit 0036",
+      "category": "accessories",
+      "price_cents": 15463,
+      "stock": 32,
+      "active": true,
+      "tags": [],
+      "attributes": {
+        "color": "white",
+        "weight_grams": 2733,
+        "warranty_months": 12,
+        "fragile": true
+      },
+      "created_at": "2026-01-05T12:12:00Z"
+    },
+    {
+      "id": "prd_0037",
+      "sku": "SKU-ELE-0037",
+      "name": "Aurora Speaker 0037",
+      "category": "electronics",
+      "price_cents": 34772,
+      "stock": 14,
+      "active": true,
+      "tags": [
+        "new"
+      ],
+      "attributes": {
+        "color": "black",
+        "weight_grams": 2553,
+        "warranty_months": 6,
+        "fragile": false
+      },
+      "created_at": "2026-01-05T15:29:00Z"
+    },
+    {
+      "id": "prd_0038",
+      "sku": "SKU-HOM-0038",
+      "name": "Breeze Charger 0038",
+      "category": "home",
+      "price_cents": 41602,
+      "stock": 111,
+      "active": true,
+      "tags": [
+        "new",
+        "sale"
+      ],
+      "attributes": {
+        "color": "blue",
+        "weight_grams": 392,
+        "warranty_months": 0,
+        "fragile": false
+      },
+      "created_at": "2026-01-05T18:46:00Z"
+    },
+    {
+      "id": "prd_0039",
+      "sku": "SKU-KIT-0039",
+      "name": "Cedar Pack 0039",
+      "category": "kitchen",
+      "price_cents": 37761,
+      "stock": 43,
+      "active": true,
+      "tags": [],
+      "attributes": {
+        "color": "green",
+        "weight_grams": 3070,
+        "warranty_months": 24,
+        "fragile": false
+      },
+      "created_at": "2026-01-05T21:03:00Z"
+    },
+    {
+      "id": "prd_0040",
+      "sku": "SKU-OUT-0040",
+      "name": "Delta Notebook 0040",
+      "category": "outdoors",
+      "price_cents": 43109,
+      "stock": 109,
+      "active": true,
+      "tags": [
+        "limited"
+      ],
+      "attributes": {
+        "color": "red",
+        "weight_grams": 3044,
+        "warranty_months": 12,
+        "fragile": false
+      },
+      "created_at": "2026-01-06T00:20:00Z"
+    },
+    {
+      "id": "prd_0041",
+      "sku": "SKU-OFF-0041",
+      "name": "Ember Lamp 0041",
+      "category": "office",
+      "price_cents": 14067,
+      "stock": 80,
+      "active": true,
+      "tags": [
+        "limited",
+        "sale"
+      ],
+      "attributes": {
+        "color": "silver",
+        "weight_grams": 2526,
+        "warranty_months": 6,
+        "fragile": false
+      },
+      "created_at": "2026-01-06T03:37:00Z"
+    },
+    {
+      "id": "prd_0042",
+      "sku": "SKU-ACC-0042",
+      "name": "Fjord Bottle 0042",
+      "category": "accessories",
+      "price_cents": 44671,
+      "stock": 0,
+      "active": true,
+      "tags": [],
+      "attributes": {
+        "color": "white",
+        "weight_grams": 1503,
+        "warranty_months": 12,
+        "fragile": true
+      },
+      "created_at": "2026-01-06T06:54:00Z"
+    },
+    {
+      "id": "prd_0043",
+      "sku": "SKU-ELE-0043",
+      "name": "Grove Stool 0043",
+      "category": "electronics",
+      "price_cents": 37762,
+      "stock": 113,
+      "active": true,
+      "tags": [
+        "bundle"
+      ],
+      "attributes": {
+        "color": "black",
+        "weight_grams": 4750,
+        "warranty_months": 24,
+        "fragile": false
+      },
+      "created_at": "2026-01-06T09:11:00Z"
+    },
+    {
+      "id": "prd_0044",
+      "sku": "SKU-HOM-0044",
+      "name": "Harbor Desk 0044",
+      "category": "home",
+      "price_cents": 45998,
+      "stock": 75,
+      "active": true,
+      "tags": [
+        "bundle",
+        "new"
+      ],
+      "attributes": {
+        "color": "blue",
+        "weight_grams": 3215,
+        "warranty_months": 12,
+        "fragile": false
+      },
+      "created_at": "2026-01-06T12:28:00Z"
+    },
+    {
+      "id": "prd_0045",
+      "sku": "SKU-KIT-0045",
+      "name": "Indigo Sensor 0045",
+      "category": "kitchen",
+      "price_cents": 43214,
+      "stock": 62,
+      "active": true,
+      "tags": [],
+      "attributes": {
+        "color": "green",
+        "weight_grams": 2444,
+        "warranty_months": 12,
+        "fragile": false
+      },
+      "created_at": "2026-01-06T15:45:00Z"
+    },
+    {
+      "id": "prd_0046",
+      "sku": "SKU-OUT-0046",
+      "name": "Juniper Mug 0046",
+      "category": "outdoors",
+      "price_cents": 19395,
+      "stock": 56,
+      "active": true,
+      "tags": [
+        "new"
+      ],
+      "attributes": {
+        "color": "red",
+        "weight_grams": 3988,
+        "warranty_months": 0,
+        "fragile": false
+      },
+      "created_at": "2026-01-06T18:02:00Z"
+    },
+    {
+      "id": "prd_0047",
+      "sku": "SKU-OFF-0047",
+      "name": "Kestrel Chair 0047",
+      "category": "office",
+      "price_cents": 49091,
+      "stock": 84,
+      "active": true,
+      "tags": [
+        "bundle",
+        "eco"
+      ],
+      "attributes": {
+        "color": "silver",
+        "weight_grams": 2394,
+        "warranty_months": 0,
+        "fragile": false
+      },
+      "created_at": "2026-01-06T21:19:00Z"
+    },
+    {
+      "id": "prd_0048",
+      "sku": "SKU-ACC-0048",
+      "name": "Lumen Kit 0048",
+      "category": "accessories",
+      "price_cents": 14905,
+      "stock": 115,
+      "active": true,
+      "tags": [],
+      "attributes": {
+        "color": "white",
+        "weight_grams": 4339,
+        "warranty_months": 0,
+        "fragile": true
+      },
+      "created_at": "2026-01-07T00:36:00Z"
+    }
+  ],
+  "orders": [
+    {
+      "id": "ord_0001",
+      "user_id": "usr_0001",
+      "items": [
+        {
+          "product_id": "prd_0011",
+          "quantity": 2,
+          "unit_price_cents": 28895
+        },
+        {
+          "product_id": "prd_0025",
+          "quantity": 2,
+          "unit_price_cents": 21125
+        },
+        {
+          "product_id": "prd_0034",
+          "quantity": 1,
+          "unit_price_cents": 29621
+        },
+        {
+          "product_id": "prd_0044",
+          "quantity": 2,
+          "unit_price_cents": 45998
+        }
+      ],
+      "status": "pending",
+      "total_cents": 221657,
+      "coupon_code": null,
+      "placed_at": "2026-01-31T05:07:00Z"
+    },
+    {
+      "id": "ord_0002",
+      "user_id": "usr_0002",
+      "items": [
+        {
+          "product_id": "prd_0006",
+          "quantity": 3,
+          "unit_price_cents": 46143
+        },
+        {
+          "product_id": "prd_0011",
+          "quantity": 3,
+          "unit_price_cents": 28895
+        },
+        {
+          "product_id": "prd_0014",
+          "quantity": 3,
+          "unit_price_cents": 14063
+        }
+      ],
+      "status": "paid",
+      "total_cents": 267303,
+      "coupon_code": null,
+      "placed_at": "2026-01-31T10:14:00Z"
+    },
+    {
+      "id": "ord_0003",
+      "user_id": "usr_0003",
+      "items": [
+        {
+          "product_id": "prd_0015",
+          "quantity": 3,
+          "unit_price_cents": 20193
+        },
+        {
+          "product_id": "prd_0038",
+          "quantity": 3,
+          "unit_price_cents": 41602
+        },
+        {
+          "product_id": "prd_0039",
+          "quantity": 3,
+          "unit_price_cents": 37761
+        }
+      ],
+      "status": "shipped",
+      "total_cents": 298668,
+      "coupon_code": null,
+      "placed_at": "2026-01-31T15:21:00Z"
+    },
+    {
+      "id": "ord_0004",
+      "user_id": "usr_0004",
+      "items": [
+        {
+          "product_id": "prd_0019",
+          "quantity": 1,
+          "unit_price_cents": 10949
+        },
+        {
+          "product_id": "prd_0026",
+          "quantity": 2,
+          "unit_price_cents": 33020
+        },
+        {
+          "product_id": "prd_0038",
+          "quantity": 1,
+          "unit_price_cents": 41602
+        },
+        {
+          "product_id": "prd_0047",
+          "quantity": 3,
+          "unit_price_cents": 49091
+        }
+      ],
+      "status": "delivered",
+      "total_cents": 265864,
+      "coupon_code": null,
+      "placed_at": "2026-01-31T20:28:00Z"
+    },
+    {
+      "id": "ord_0005",
+      "user_id": "usr_0005",
+      "items": [
+        {
+          "product_id": "prd_0009",
+          "quantity": 3,
+          "unit_price_cents": 4849
+        },
+        {
+          "product_id": "prd_0014",
+          "quantity": 3,
+          "unit_price_cents": 14063
+        },
+        {
+          "product_id": "prd_0033",
+          "quantity": 1,
+          "unit_price_cents": 22163
+        },
+        {
+          "product_id": "prd_0035",
+          "quantity": 2,
+          "unit_price_cents": 11551
+        }
+      ],
+      "status": "cancelled",
+      "total_cents": 102001,
+      "coupon_code": null,
+      "placed_at": "2026-02-01T01:35:00Z"
+    },
+    {
+      "id": "ord_0006",
+      "user_id": "usr_0006",
+      "items": [
+        {
+          "product_id": "prd_0002",
+          "quantity": 3,
+          "unit_price_cents": 9527
+        },
+        {
+          "product_id": "prd_0028",
+          "quantity": 3,
+          "unit_price_cents": 34594
+        },
+        {
+          "product_id": "prd_0038",
+          "quantity": 2,
+          "unit_price_cents": 41602
+        },
+        {
+          "product_id": "prd_0040",
+          "quantity": 2,
+          "unit_price_cents": 43109
+        }
+      ],
+      "status": "pending",
+      "total_cents": 301785,
+      "coupon_code": null,
+      "placed_at": "2026-02-01T06:42:00Z"
+    },
+    {
+      "id": "ord_0007",
+      "user_id": "usr_0007",
+      "items": [
+        {
+          "product_id": "prd_0017",
+          "quantity": 3,
+          "unit_price_cents": 10868
+        },
+        {
+          "product_id": "prd_0024",
+          "quantity": 3,
+          "unit_price_cents": 37545
+        },
+        {
+          "product_id": "prd_0037",
+          "quantity": 3,
+          "unit_price_cents": 34772
+        },
+        {
+          "product_id": "prd_0047",
+          "quantity": 1,
+          "unit_price_cents": 49091
+        }
+      ],
+      "status": "paid",
+      "total_cents": 298646,
+      "coupon_code": null,
+      "placed_at": "2026-02-01T11:49:00Z"
+    },
+    {
+      "id": "ord_0008",
+      "user_id": "usr_0008",
+      "items": [
+        {
+          "product_id": "prd_0001",
+          "quantity": 1,
+          "unit_price_cents": 33648
+        },
+        {
+          "product_id": "prd_0013",
+          "quantity": 3,
+          "unit_price_cents": 9825
+        },
+        {
+          "product_id": "prd_0030",
+          "quantity": 1,
+          "unit_price_cents": 31310
+        },
+        {
+          "product_id": "prd_0041",
+          "quantity": 1,
+          "unit_price_cents": 14067
+        }
+      ],
+      "status": "shipped",
+      "total_cents": 108500,
+      "coupon_code": null,
+      "placed_at": "2026-02-01T16:56:00Z"
+    },
+    {
+      "id": "ord_0009",
+      "user_id": "usr_0009",
+      "items": [
+        {
+          "product_id": "prd_0047",
+          "quantity": 2,
+          "unit_price_cents": 49091
+        }
+      ],
+      "status": "delivered",
+      "total_cents": 98182,
+      "coupon_code": "SAVE10",
+      "placed_at": "2026-02-01T21:03:00Z"
+    },
+    {
+      "id": "ord_0010",
+      "user_id": "usr_0010",
+      "items": [
+        {
+          "product_id": "prd_0004",
+          "quantity": 3,
+          "unit_price_cents": 23578
+        }
+      ],
+      "status": "cancelled",
+      "total_cents": 70734,
+      "coupon_code": null,
+      "placed_at": "2026-02-02T02:10:00Z"
+    },
+    {
+      "id": "ord_0011",
+      "user_id": "usr_0011",
+      "items": [
+        {
+          "product_id": "prd_0020",
+          "quantity": 3,
+          "unit_price_cents": 31359
+        }
+      ],
+      "status": "pending",
+      "total_cents": 94077,
+      "coupon_code": null,
+      "placed_at": "2026-02-02T07:17:00Z"
+    },
+    {
+      "id": "ord_0012",
+      "user_id": "usr_0012",
+      "items": [
+        {
+          "product_id": "prd_0009",
+          "quantity": 1,
+          "unit_price_cents": 4849
+        },
+        {
+          "product_id": "prd_0019",
+          "quantity": 2,
+          "unit_price_cents": 10949
+        },
+        {
+          "product_id": "prd_0046",
+          "quantity": 1,
+          "unit_price_cents": 19395
+        }
+      ],
+      "status": "paid",
+      "total_cents": 46142,
+      "coupon_code": null,
+      "placed_at": "2026-02-02T12:24:00Z"
+    },
+    {
+      "id": "ord_0013",
+      "user_id": "usr_0013",
+      "items": [
+        {
+          "product_id": "prd_0018",
+          "quantity": 1,
+          "unit_price_cents": 44398
+        },
+        {
+          "product_id": "prd_0027",
+          "quantity": 1,
+          "unit_price_cents": 25059
+        },
+        {
+          "product_id": "prd_0048",
+          "quantity": 2,
+          "unit_price_cents": 14905
+        }
+      ],
+      "status": "shipped",
+      "total_cents": 99267,
+      "coupon_code": null,
+      "placed_at": "2026-02-02T17:31:00Z"
+    },
+    {
+      "id": "ord_0014",
+      "user_id": "usr_0014",
+      "items": [
+        {
+          "product_id": "prd_0016",
+          "quantity": 1,
+          "unit_price_cents": 10722
+        },
+        {
+          "product_id": "prd_0030",
+          "quantity": 1,
+          "unit_price_cents": 31310
+        },
+        {
+          "product_id": "prd_0036",
+          "quantity": 1,
+          "unit_price_cents": 15463
+        },
+        {
+          "product_id": "prd_0041",
+          "quantity": 2,
+          "unit_price_cents": 14067
+        }
+      ],
+      "status": "delivered",
+      "total_cents": 85629,
+      "coupon_code": null,
+      "placed_at": "2026-02-02T22:38:00Z"
+    },
+    {
+      "id": "ord_0015",
+      "user_id": "usr_0015",
+      "items": [
+        {
+          "product_id": "prd_0027",
+          "quantity": 2,
+          "unit_price_cents": 25059
+        },
+        {
+          "product_id": "prd_0035",
+          "quantity": 1,
+          "unit_price_cents": 11551
+        },
+        {
+          "product_id": "prd_0046",
+          "quantity": 1,
+          "unit_price_cents": 19395
+        }
+      ],
+      "status": "cancelled",
+      "total_cents": 81064,
+      "coupon_code": null,
+      "placed_at": "2026-02-03T03:45:00Z"
+    },
+    {
+      "id": "ord_0016",
+      "user_id": "usr_0016",
+      "items": [
+        {
+          "product_id": "prd_0040",
+          "quantity": 3,
+          "unit_price_cents": 43109
+        },
+        {
+          "product_id": "prd_0042",
+          "quantity": 3,
+          "unit_price_cents": 44671
+        }
+      ],
+      "status": "pending",
+      "total_cents": 263340,
+      "coupon_code": null,
+      "placed_at": "2026-02-03T08:52:00Z"
+    },
+    {
+      "id": "ord_0017",
+      "user_id": "usr_0017",
+      "items": [
+        {
+          "product_id": "prd_0009",
+          "quantity": 3,
+          "unit_price_cents": 4849
+        },
+        {
+          "product_id": "prd_0030",
+          "quantity": 1,
+          "unit_price_cents": 31310
+        },
+        {
+          "product_id": "prd_0035",
+          "quantity": 2,
+          "unit_price_cents": 11551
+        }
+      ],
+      "status": "paid",
+      "total_cents": 68959,
+      "coupon_code": null,
+      "placed_at": "2026-02-03T13:59:00Z"
+    },
+    {
+      "id": "ord_0018",
+      "user_id": "usr_0018",
+      "items": [
+        {
+          "product_id": "prd_0029",
+          "quantity": 3,
+          "unit_price_cents": 45062
+        },
+        {
+          "product_id": "prd_0031",
+          "quantity": 1,
+          "unit_price_cents": 46365
+        }
+      ],
+      "status": "shipped",
+      "total_cents": 181551,
+      "coupon_code": "SAVE10",
+      "placed_at": "2026-02-03T18:06:00Z"
+    },
+    {
+      "id": "ord_0019",
+      "user_id": "usr_0019",
+      "items": [
+        {
+          "product_id": "prd_0030",
+          "quantity": 2,
+          "unit_price_cents": 31310
+        },
+        {
+          "product_id": "prd_0040",
+          "quantity": 1,
+          "unit_price_cents": 43109
+        },
+        {
+          "product_id": "prd_0041",
+          "quantity": 2,
+          "unit_price_cents": 14067
+        },
+        {
+          "product_id": "prd_0042",
+          "quantity": 1,
+          "unit_price_cents": 44671
+        }
+      ],
+      "status": "delivered",
+      "total_cents": 178534,
+      "coupon_code": null,
+      "placed_at": "2026-02-03T23:13:00Z"
+    },
+    {
+      "id": "ord_0020",
+      "user_id": "usr_0020",
+      "items": [
+        {
+          "product_id": "prd_0025",
+          "quantity": 2,
+          "unit_price_cents": 21125
+        }
+      ],
+      "status": "cancelled",
+      "total_cents": 42250,
+      "coupon_code": null,
+      "placed_at": "2026-02-04T04:20:00Z"
+    },
+    {
+      "id": "ord_0021",
+      "user_id": "usr_0021",
+      "items": [
+        {
+          "product_id": "prd_0008",
+          "quantity": 2,
+          "unit_price_cents": 19548
+        },
+        {
+          "product_id": "prd_0023",
+          "quantity": 3,
+          "unit_price_cents": 48915
+        },
+        {
+          "product_id": "prd_0047",
+          "quantity": 1,
+          "unit_price_cents": 49091
+        }
+      ],
+      "status": "pending",
+      "total_cents": 234932,
+      "coupon_code": null,
+      "placed_at": "2026-02-04T09:27:00Z"
+    },
+    {
+      "id": "ord_0022",
+      "user_id": "usr_0022",
+      "items": [
+        {
+          "product_id": "prd_0014",
+          "quantity": 1,
+          "unit_price_cents": 14063
+        },
+        {
+          "product_id": "prd_0019",
+          "quantity": 3,
+          "unit_price_cents": 10949
+        },
+        {
+          "product_id": "prd_0021",
+          "quantity": 3,
+          "unit_price_cents": 23247
+        }
+      ],
+      "status": "paid",
+      "total_cents": 116651,
+      "coupon_code": null,
+      "placed_at": "2026-02-04T14:34:00Z"
+    },
+    {
+      "id": "ord_0023",
+      "user_id": "usr_0023",
+      "items": [
+        {
+          "product_id": "prd_0036",
+          "quantity": 2,
+          "unit_price_cents": 15463
+        },
+        {
+          "product_id": "prd_0038",
+          "quantity": 2,
+          "unit_price_cents": 41602
+        }
+      ],
+      "status": "shipped",
+      "total_cents": 114130,
+      "coupon_code": null,
+      "placed_at": "2026-02-04T19:41:00Z"
+    },
+    {
+      "id": "ord_0024",
+      "user_id": "usr_0024",
+      "items": [
+        {
+          "product_id": "prd_0017",
+          "quantity": 2,
+          "unit_price_cents": 10868
+        },
+        {
+          "product_id": "prd_0035",
+          "quantity": 2,
+          "unit_price_cents": 11551
+        },
+        {
+          "product_id": "prd_0042",
+          "quantity": 2,
+          "unit_price_cents": 44671
+        },
+        {
+          "product_id": "prd_0043",
+          "quantity": 3,
+          "unit_price_cents": 37762
+        }
+      ],
+      "status": "delivered",
+      "total_cents": 247466,
+      "coupon_code": null,
+      "placed_at": "2026-02-05T00:48:00Z"
+    },
+    {
+      "id": "ord_0025",
+      "user_id": "usr_0001",
+      "items": [
+        {
+          "product_id": "prd_0004",
+          "quantity": 1,
+          "unit_price_cents": 23578
+        },
+        {
+          "product_id": "prd_0030",
+          "quantity": 2,
+          "unit_price_cents": 31310
+        },
+        {
+          "product_id": "prd_0039",
+          "quantity": 3,
+          "unit_price_cents": 37761
+        },
+        {
+          "product_id": "prd_0046",
+          "quantity": 1,
+          "unit_price_cents": 19395
+        }
+      ],
+      "status": "cancelled",
+      "total_cents": 218876,
+      "coupon_code": null,
+      "placed_at": "2026-02-05T05:55:00Z"
+    },
+    {
+      "id": "ord_0026",
+      "user_id": "usr_0002",
+      "items": [
+        {
+          "product_id": "prd_0001",
+          "quantity": 1,
+          "unit_price_cents": 33648
+        },
+        {
+          "product_id": "prd_0027",
+          "quantity": 1,
+          "unit_price_cents": 25059
+        }
+      ],
+      "status": "pending",
+      "total_cents": 58707,
+      "coupon_code": null,
+      "placed_at": "2026-02-05T10:02:00Z"
+    },
+    {
+      "id": "ord_0027",
+      "user_id": "usr_0003",
+      "items": [
+        {
+          "product_id": "prd_0007",
+          "quantity": 2,
+          "unit_price_cents": 31222
+        },
+        {
+          "product_id": "prd_0019",
+          "quantity": 2,
+          "unit_price_cents": 10949
+        },
+        {
+          "product_id": "prd_0020",
+          "quantity": 2,
+          "unit_price_cents": 31359
+        }
+      ],
+      "status": "paid",
+      "total_cents": 147060,
+      "coupon_code": "SAVE10",
+      "placed_at": "2026-02-05T15:09:00Z"
+    },
+    {
+      "id": "ord_0028",
+      "user_id": "usr_0004",
+      "items": [
+        {
+          "product_id": "prd_0020",
+          "quantity": 2,
+          "unit_price_cents": 31359
+        },
+        {
+          "product_id": "prd_0031",
+          "quantity": 3,
+          "unit_price_cents": 46365
+        },
+        {
+          "product_id": "prd_0032",
+          "quantity": 3,
+          "unit_price_cents": 14241
+        }
+      ],
+      "status": "shipped",
+      "total_cents": 244536,
+      "coupon_code": null,
+      "placed_at": "2026-02-05T20:16:00Z"
+    },
+    {
+      "id": "ord_0029",
+      "user_id": "usr_0005",
+      "items": [
+        {
+          "product_id": "prd_0007",
+          "quantity": 3,
+          "unit_price_cents": 31222
+        },
+        {
+          "product_id": "prd_0031",
+          "quantity": 2,
+          "unit_price_cents": 46365
+        },
+        {
+          "product_id": "prd_0041",
+          "quantity": 3,
+          "unit_price_cents": 14067
+        }
+      ],
+      "status": "delivered",
+      "total_cents": 228597,
+      "coupon_code": null,
+      "placed_at": "2026-02-06T01:23:00Z"
+    },
+    {
+      "id": "ord_0030",
+      "user_id": "usr_0006",
+      "items": [
+        {
+          "product_id": "prd_0003",
+          "quantity": 1,
+          "unit_price_cents": 42246
+        },
+        {
+          "product_id": "prd_0022",
+          "quantity": 3,
+          "unit_price_cents": 19379
+        },
+        {
+          "product_id": "prd_0030",
+          "quantity": 3,
+          "unit_price_cents": 31310
+        },
+        {
+          "product_id": "prd_0036",
+          "quantity": 3,
+          "unit_price_cents": 15463
+        }
+      ],
+      "status": "cancelled",
+      "total_cents": 240702,
+      "coupon_code": null,
+      "placed_at": "2026-02-06T06:30:00Z"
+    },
+    {
+      "id": "ord_0031",
+      "user_id": "usr_0007",
+      "items": [
+        {
+          "product_id": "prd_0038",
+          "quantity": 3,
+          "unit_price_cents": 41602
+        }
+      ],
+      "status": "pending",
+      "total_cents": 124806,
+      "coupon_code": null,
+      "placed_at": "2026-02-06T11:37:00Z"
+    },
+    {
+      "id": "ord_0032",
+      "user_id": "usr_0008",
+      "items": [
+        {
+          "product_id": "prd_0006",
+          "quantity": 1,
+          "unit_price_cents": 46143
+        }
+      ],
+      "status": "paid",
+      "total_cents": 46143,
+      "coupon_code": null,
+      "placed_at": "2026-02-06T16:44:00Z"
+    },
+    {
+      "id": "ord_0033",
+      "user_id": "usr_0009",
+      "items": [
+        {
+          "product_id": "prd_0046",
+          "quantity": 1,
+          "unit_price_cents": 19395
+        }
+      ],
+      "status": "shipped",
+      "total_cents": 19395,
+      "coupon_code": null,
+      "placed_at": "2026-02-06T21:51:00Z"
+    },
+    {
+      "id": "ord_0034",
+      "user_id": "usr_0010",
+      "items": [
+        {
+          "product_id": "prd_0014",
+          "quantity": 3,
+          "unit_price_cents": 14063
+        },
+        {
+          "product_id": "prd_0047",
+          "quantity": 3,
+          "unit_price_cents": 49091
+        }
+      ],
+      "status": "delivered",
+      "total_cents": 189462,
+      "coupon_code": null,
+      "placed_at": "2026-02-07T02:58:00Z"
+    },
+    {
+      "id": "ord_0035",
+      "user_id": "usr_0011",
+      "items": [
+        {
+          "product_id": "prd_0002",
+          "quantity": 1,
+          "unit_price_cents": 9527
+        },
+        {
+          "product_id": "prd_0032",
+          "quantity": 3,
+          "unit_price_cents": 14241
+        }
+      ],
+      "status": "cancelled",
+      "total_cents": 52250,
+      "coupon_code": null,
+      "placed_at": "2026-02-07T07:05:00Z"
+    },
+    {
+      "id": "ord_0036",
+      "user_id": "usr_0012",
+      "items": [
+        {
+          "product_id": "prd_0005",
+          "quantity": 3,
+          "unit_price_cents": 26817
+        },
+        {
+          "product_id": "prd_0026",
+          "quantity": 1,
+          "unit_price_cents": 33020
+        },
+        {
+          "product_id": "prd_0048",
+          "quantity": 3,
+          "unit_price_cents": 14905
+        }
+      ],
+      "status": "pending",
+      "total_cents": 158186,
+      "coupon_code": "SAVE10",
+      "placed_at": "2026-02-07T12:12:00Z"
+    },
+    {
+      "id": "ord_0037",
+      "user_id": "usr_0013",
+      "items": [
+        {
+          "product_id": "prd_0032",
+          "quantity": 3,
+          "unit_price_cents": 14241
+        },
+        {
+          "product_id": "prd_0041",
+          "quantity": 2,
+          "unit_price_cents": 14067
+        }
+      ],
+      "status": "paid",
+      "total_cents": 70857,
+      "coupon_code": null,
+      "placed_at": "2026-02-07T17:19:00Z"
+    },
+    {
+      "id": "ord_0038",
+      "user_id": "usr_0014",
+      "items": [
+        {
+          "product_id": "prd_0014",
+          "quantity": 3,
+          "unit_price_cents": 14063
+        },
+        {
+          "product_id": "prd_0026",
+          "quantity": 1,
+          "unit_price_cents": 33020
+        },
+        {
+          "product_id": "prd_0039",
+          "quantity": 2,
+          "unit_price_cents": 37761
+        }
+      ],
+      "status": "shipped",
+      "total_cents": 150731,
+      "coupon_code": null,
+      "placed_at": "2026-02-07T22:26:00Z"
+    },
+    {
+      "id": "ord_0039",
+      "user_id": "usr_0015",
+      "items": [
+        {
+          "product_id": "prd_0006",
+          "quantity": 2,
+          "unit_price_cents": 46143
+        },
+        {
+          "product_id": "prd_0011",
+          "quantity": 2,
+          "unit_price_cents": 28895
+        },
+        {
+          "product_id": "prd_0043",
+          "quantity": 1,
+          "unit_price_cents": 37762
+        },
+        {
+          "product_id": "prd_0045",
+          "quantity": 3,
+          "unit_price_cents": 43214
+        }
+      ],
+      "status": "delivered",
+      "total_cents": 317480,
+      "coupon_code": null,
+      "placed_at": "2026-02-08T03:33:00Z"
+    },
+    {
+      "id": "ord_0040",
+      "user_id": "usr_0016",
+      "items": [
+        {
+          "product_id": "prd_0039",
+          "quantity": 1,
+          "unit_price_cents": 37761
+        },
+        {
+          "product_id": "prd_0040",
+          "quantity": 1,
+          "unit_price_cents": 43109
+        }
+      ],
+      "status": "cancelled",
+      "total_cents": 80870,
+      "coupon_code": null,
+      "placed_at": "2026-02-08T08:40:00Z"
+    },
+    {
+      "id": "ord_0041",
+      "user_id": "usr_0017",
+      "items": [
+        {
+          "product_id": "prd_0033",
+          "quantity": 1,
+          "unit_price_cents": 22163
+        }
+      ],
+      "status": "pending",
+      "total_cents": 22163,
+      "coupon_code": null,
+      "placed_at": "2026-02-08T13:47:00Z"
+    },
+    {
+      "id": "ord_0042",
+      "user_id": "usr_0018",
+      "items": [
+        {
+          "product_id": "prd_0009",
+          "quantity": 1,
+          "unit_price_cents": 4849
+        }
+      ],
+      "status": "paid",
+      "total_cents": 4849,
+      "coupon_code": null,
+      "placed_at": "2026-02-08T18:54:00Z"
+    },
+    {
+      "id": "ord_0043",
+      "user_id": "usr_0019",
+      "items": [
+        {
+          "product_id": "prd_0005",
+          "quantity": 1,
+          "unit_price_cents": 26817
+        },
+        {
+          "product_id": "prd_0009",
+          "quantity": 2,
+          "unit_price_cents": 4849
+        },
+        {
+          "product_id": "prd_0017",
+          "quantity": 2,
+          "unit_price_cents": 10868
+        },
+        {
+          "product_id": "prd_0025",
+          "quantity": 1,
+          "unit_price_cents": 21125
+        }
+      ],
+      "status": "shipped",
+      "total_cents": 79376,
+      "coupon_code": null,
+      "placed_at": "2026-02-08T23:01:00Z"
+    },
+    {
+      "id": "ord_0044",
+      "user_id": "usr_0020",
+      "items": [
+        {
+          "product_id": "prd_0044",
+          "quantity": 3,
+          "unit_price_cents": 45998
+        }
+      ],
+      "status": "delivered",
+      "total_cents": 137994,
+      "coupon_code": null,
+      "placed_at": "2026-02-09T04:08:00Z"
+    },
+    {
+      "id": "ord_0045",
+      "user_id": "usr_0021",
+      "items": [
+        {
+          "product_id": "prd_0023",
+          "quantity": 3,
+          "unit_price_cents": 48915
+        }
+      ],
+      "status": "cancelled",
+      "total_cents": 146745,
+      "coupon_code": "SAVE10",
+      "placed_at": "2026-02-09T09:15:00Z"
+    },
+    {
+      "id": "ord_0046",
+      "user_id": "usr_0022",
+      "items": [
+        {
+          "product_id": "prd_0007",
+          "quantity": 3,
+          "unit_price_cents": 31222
+        },
+        {
+          "product_id": "prd_0016",
+          "quantity": 2,
+          "unit_price_cents": 10722
+        }
+      ],
+      "status": "pending",
+      "total_cents": 115110,
+      "coupon_code": null,
+      "placed_at": "2026-02-09T14:22:00Z"
+    },
+    {
+      "id": "ord_0047",
+      "user_id": "usr_0023",
+      "items": [
+        {
+          "product_id": "prd_0011",
+          "quantity": 3,
+          "unit_price_cents": 28895
+        },
+        {
+          "product_id": "prd_0040",
+          "quantity": 3,
+          "unit_price_cents": 43109
+        }
+      ],
+      "status": "paid",
+      "total_cents": 216012,
+      "coupon_code": null,
+      "placed_at": "2026-02-09T19:29:00Z"
+    },
+    {
+      "id": "ord_0048",
+      "user_id": "usr_0024",
+      "items": [
+        {
+          "product_id": "prd_0007",
+          "quantity": 1,
+          "unit_price_cents": 31222
+        },
+        {
+          "product_id": "prd_0009",
+          "quantity": 2,
+          "unit_price_cents": 4849
+        },
+        {
+          "product_id": "prd_0013",
+          "quantity": 3,
+          "unit_price_cents": 9825
+        },
+        {
+          "product_id": "prd_0014",
+          "quantity": 1,
+          "unit_price_cents": 14063
+        }
+      ],
+      "status": "shipped",
+      "total_cents": 84458,
+      "coupon_code": null,
+      "placed_at": "2026-02-10T00:36:00Z"
+    },
+    {
+      "id": "ord_0049",
+      "user_id": "usr_0001",
+      "items": [
+        {
+          "product_id": "prd_0006",
+          "quantity": 3,
+          "unit_price_cents": 46143
+        },
+        {
+          "product_id": "prd_0010",
+          "quantity": 3,
+          "unit_price_cents": 16252
+        },
+        {
+          "product_id": "prd_0035",
+          "quantity": 2,
+          "unit_price_cents": 11551
+        },
+        {
+          "product_id": "prd_0040",
+          "quantity": 2,
+          "unit_price_cents": 43109
+        }
+      ],
+      "status": "delivered",
+      "total_cents": 296505,
+      "coupon_code": null,
+      "placed_at": "2026-02-10T05:43:00Z"
+    },
+    {
+      "id": "ord_0050",
+      "user_id": "usr_0002",
+      "items": [
+        {
+          "product_id": "prd_0002",
+          "quantity": 1,
+          "unit_price_cents": 9527
+        }
+      ],
+      "status": "cancelled",
+      "total_cents": 9527,
+      "coupon_code": null,
+      "placed_at": "2026-02-10T10:50:00Z"
+    },
+    {
+      "id": "ord_0051",
+      "user_id": "usr_0003",
+      "items": [
+        {
+          "product_id": "prd_0013",
+          "quantity": 3,
+          "unit_price_cents": 9825
+        },
+        {
+          "product_id": "prd_0034",
+          "quantity": 1,
+          "unit_price_cents": 29621
+        },
+        {
+          "product_id": "prd_0048",
+          "quantity": 3,
+          "unit_price_cents": 14905
+        }
+      ],
+      "status": "pending",
+      "total_cents": 103811,
+      "coupon_code": null,
+      "placed_at": "2026-02-10T15:57:00Z"
+    },
+    {
+      "id": "ord_0052",
+      "user_id": "usr_0004",
+      "items": [
+        {
+          "product_id": "prd_0040",
+          "quantity": 2,
+          "unit_price_cents": 43109
+        }
+      ],
+      "status": "paid",
+      "total_cents": 86218,
+      "coupon_code": null,
+      "placed_at": "2026-02-10T20:04:00Z"
+    },
+    {
+      "id": "ord_0053",
+      "user_id": "usr_0005",
+      "items": [
+        {
+          "product_id": "prd_0025",
+          "quantity": 2,
+          "unit_price_cents": 21125
+        }
+      ],
+      "status": "shipped",
+      "total_cents": 42250,
+      "coupon_code": null,
+      "placed_at": "2026-02-11T01:11:00Z"
+    },
+    {
+      "id": "ord_0054",
+      "user_id": "usr_0006",
+      "items": [
+        {
+          "product_id": "prd_0021",
+          "quantity": 3,
+          "unit_price_cents": 23247
+        },
+        {
+          "product_id": "prd_0034",
+          "quantity": 1,
+          "unit_price_cents": 29621
+        },
+        {
+          "product_id": "prd_0037",
+          "quantity": 2,
+          "unit_price_cents": 34772
+        },
+        {
+          "product_id": "prd_0044",
+          "quantity": 2,
+          "unit_price_cents": 45998
+        }
+      ],
+      "status": "delivered",
+      "total_cents": 260902,
+      "coupon_code": "SAVE10",
+      "placed_at": "2026-02-11T06:18:00Z"
+    },
+    {
+      "id": "ord_0055",
+      "user_id": "usr_0007",
+      "items": [
+        {
+          "product_id": "prd_0010",
+          "quantity": 1,
+          "unit_price_cents": 16252
+        },
+        {
+          "product_id": "prd_0041",
+          "quantity": 3,
+          "unit_price_cents": 14067
+        }
+      ],
+      "status": "cancelled",
+      "total_cents": 58453,
+      "coupon_code": null,
+      "placed_at": "2026-02-11T11:25:00Z"
+    },
+    {
+      "id": "ord_0056",
+      "user_id": "usr_0008",
+      "items": [
+        {
+          "product_id": "prd_0016",
+          "quantity": 2,
+          "unit_price_cents": 10722
+        },
+        {
+          "product_id": "prd_0020",
+          "quantity": 1,
+          "unit_price_cents": 31359
+        },
+        {
+          "product_id": "prd_0027",
+          "quantity": 1,
+          "unit_price_cents": 25059
+        },
+        {
+          "product_id": "prd_0041",
+          "quantity": 1,
+          "unit_price_cents": 14067
+        }
+      ],
+      "status": "pending",
+      "total_cents": 91929,
+      "coupon_code": null,
+      "placed_at": "2026-02-11T16:32:00Z"
+    },
+    {
+      "id": "ord_0057",
+      "user_id": "usr_0009",
+      "items": [
+        {
+          "product_id": "prd_0001",
+          "quantity": 2,
+          "unit_price_cents": 33648
+        }
+      ],
+      "status": "paid",
+      "total_cents": 67296,
+      "coupon_code": null,
+      "placed_at": "2026-02-11T21:39:00Z"
+    },
+    {
+      "id": "ord_0058",
+      "user_id": "usr_0010",
+      "items": [
+        {
+          "product_id": "prd_0002",
+          "quantity": 2,
+          "unit_price_cents": 9527
+        },
+        {
+          "product_id": "prd_0012",
+          "quantity": 1,
+          "unit_price_cents": 14296
+        },
+        {
+          "product_id": "prd_0033",
+          "quantity": 2,
+          "unit_price_cents": 22163
+        },
+        {
+          "product_id": "prd_0040",
+          "quantity": 2,
+          "unit_price_cents": 43109
+        }
+      ],
+      "status": "shipped",
+      "total_cents": 163894,
+      "coupon_code": null,
+      "placed_at": "2026-02-12T02:46:00Z"
+    },
+    {
+      "id": "ord_0059",
+      "user_id": "usr_0011",
+      "items": [
+        {
+          "product_id": "prd_0011",
+          "quantity": 1,
+          "unit_price_cents": 28895
+        },
+        {
+          "product_id": "prd_0017",
+          "quantity": 3,
+          "unit_price_cents": 10868
+        }
+      ],
+      "status": "delivered",
+      "total_cents": 61499,
+      "coupon_code": null,
+      "placed_at": "2026-02-12T07:53:00Z"
+    },
+    {
+      "id": "ord_0060",
+      "user_id": "usr_0012",
+      "items": [
+        {
+          "product_id": "prd_0021",
+          "quantity": 3,
+          "unit_price_cents": 23247
+        },
+        {
+          "product_id": "prd_0039",
+          "quantity": 2,
+          "unit_price_cents": 37761
+        },
+        {
+          "product_id": "prd_0046",
+          "quantity": 3,
+          "unit_price_cents": 19395
+        }
+      ],
+      "status": "cancelled",
+      "total_cents": 203448,
+      "coupon_code": null,
+      "placed_at": "2026-02-12T12:00:00Z"
+    },
+    {
+      "id": "ord_0061",
+      "user_id": "usr_0013",
+      "items": [
+        {
+          "product_id": "prd_0005",
+          "quantity": 2,
+          "unit_price_cents": 26817
+        },
+        {
+          "product_id": "prd_0019",
+          "quantity": 1,
+          "unit_price_cents": 10949
+        }
+      ],
+      "status": "pending",
+      "total_cents": 64583,
+      "coupon_code": null,
+      "placed_at": "2026-02-12T17:07:00Z"
+    },
+    {
+      "id": "ord_0062",
+      "user_id": "usr_0014",
+      "items": [
+        {
+          "product_id": "prd_0011",
+          "quantity": 2,
+          "unit_price_cents": 28895
+        },
+        {
+          "product_id": "prd_0020",
+          "quantity": 2,
+          "unit_price_cents": 31359
+        },
+        {
+          "product_id": "prd_0022",
+          "quantity": 2,
+          "unit_price_cents": 19379
+        },
+        {
+          "product_id": "prd_0038",
+          "quantity": 2,
+          "unit_price_cents": 41602
+        }
+      ],
+      "status": "paid",
+      "total_cents": 242470,
+      "coupon_code": null,
+      "placed_at": "2026-02-12T22:14:00Z"
+    },
+    {
+      "id": "ord_0063",
+      "user_id": "usr_0015",
+      "items": [
+        {
+          "product_id": "prd_0021",
+          "quantity": 1,
+          "unit_price_cents": 23247
+        }
+      ],
+      "status": "shipped",
+      "total_cents": 23247,
+      "coupon_code": "SAVE10",
+      "placed_at": "2026-02-13T03:21:00Z"
+    },
+    {
+      "id": "ord_0064",
+      "user_id": "usr_0016",
+      "items": [
+        {
+          "product_id": "prd_0014",
+          "quantity": 1,
+          "unit_price_cents": 14063
+        },
+        {
+          "product_id": "prd_0021",
+          "quantity": 2,
+          "unit_price_cents": 23247
+        },
+        {
+          "product_id": "prd_0044",
+          "quantity": 3,
+          "unit_price_cents": 45998
+        }
+      ],
+      "status": "delivered",
+      "total_cents": 198551,
+      "coupon_code": null,
+      "placed_at": "2026-02-13T08:28:00Z"
+    },
+    {
+      "id": "ord_0065",
+      "user_id": "usr_0017",
+      "items": [
+        {
+          "product_id": "prd_0010",
+          "quantity": 1,
+          "unit_price_cents": 16252
+        },
+        {
+          "product_id": "prd_0014",
+          "quantity": 3,
+          "unit_price_cents": 14063
+        },
+        {
+          "product_id": "prd_0028",
+          "quantity": 2,
+          "unit_price_cents": 34594
+        },
+        {
+          "product_id": "prd_0045",
+          "quantity": 3,
+          "unit_price_cents": 43214
+        }
+      ],
+      "status": "cancelled",
+      "total_cents": 257271,
+      "coupon_code": null,
+      "placed_at": "2026-02-13T13:35:00Z"
+    },
+    {
+      "id": "ord_0066",
+      "user_id": "usr_0018",
+      "items": [
+        {
+          "product_id": "prd_0038",
+          "quantity": 1,
+          "unit_price_cents": 41602
+        }
+      ],
+      "status": "pending",
+      "total_cents": 41602,
+      "coupon_code": null,
+      "placed_at": "2026-02-13T18:42:00Z"
+    },
+    {
+      "id": "ord_0067",
+      "user_id": "usr_0019",
+      "items": [
+        {
+          "product_id": "prd_0002",
+          "quantity": 1,
+          "unit_price_cents": 9527
+        },
+        {
+          "product_id": "prd_0004",
+          "quantity": 2,
+          "unit_price_cents": 23578
+        },
+        {
+          "product_id": "prd_0022",
+          "quantity": 1,
+          "unit_price_cents": 19379
+        }
+      ],
+      "status": "paid",
+      "total_cents": 76062,
+      "coupon_code": null,
+      "placed_at": "2026-02-13T23:49:00Z"
+    },
+    {
+      "id": "ord_0068",
+      "user_id": "usr_0020",
+      "items": [
+        {
+          "product_id": "prd_0031",
+          "quantity": 3,
+          "unit_price_cents": 46365
+        }
+      ],
+      "status": "shipped",
+      "total_cents": 139095,
+      "coupon_code": null,
+      "placed_at": "2026-02-14T04:56:00Z"
+    },
+    {
+      "id": "ord_0069",
+      "user_id": "usr_0021",
+      "items": [
+        {
+          "product_id": "prd_0024",
+          "quantity": 2,
+          "unit_price_cents": 37545
+        },
+        {
+          "product_id": "prd_0025",
+          "quantity": 1,
+          "unit_price_cents": 21125
+        },
+        {
+          "product_id": "prd_0030",
+          "quantity": 3,
+          "unit_price_cents": 31310
+        },
+        {
+          "product_id": "prd_0033",
+          "quantity": 1,
+          "unit_price_cents": 22163
+        }
+      ],
+      "status": "delivered",
+      "total_cents": 212308,
+      "coupon_code": null,
+      "placed_at": "2026-02-14T09:03:00Z"
+    },
+    {
+      "id": "ord_0070",
+      "user_id": "usr_0022",
+      "items": [
+        {
+          "product_id": "prd_0019",
+          "quantity": 1,
+          "unit_price_cents": 10949
+        },
+        {
+          "product_id": "prd_0037",
+          "quantity": 1,
+          "unit_price_cents": 34772
+        }
+      ],
+      "status": "cancelled",
+      "total_cents": 45721,
+      "coupon_code": null,
+      "placed_at": "2026-02-14T14:10:00Z"
+    },
+    {
+      "id": "ord_0071",
+      "user_id": "usr_0023",
+      "items": [
+        {
+          "product_id": "prd_0031",
+          "quantity": 1,
+          "unit_price_cents": 46365
+        },
+        {
+          "product_id": "prd_0039",
+          "quantity": 2,
+          "unit_price_cents": 37761
+        }
+      ],
+      "status": "pending",
+      "total_cents": 121887,
+      "coupon_code": null,
+      "placed_at": "2026-02-14T19:17:00Z"
+    },
+    {
+      "id": "ord_0072",
+      "user_id": "usr_0024",
+      "items": [
+        {
+          "product_id": "prd_0003",
+          "quantity": 2,
+          "unit_price_cents": 42246
+        },
+        {
+          "product_id": "prd_0039",
+          "quantity": 3,
+          "unit_price_cents": 37761
+        },
+        {
+          "product_id": "prd_0041",
+          "quantity": 3,
+          "unit_price_cents": 14067
+        }
+      ],
+      "status": "paid",
+      "total_cents": 239976,
+      "coupon_code": "SAVE10",
+      "placed_at": "2026-02-15T00:24:00Z"
+    }
+  ]
+}

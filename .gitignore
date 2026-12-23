@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+audit.jsonl
+.hypothesis/
+.ruff_cache/
+.mypy_cache/
+
+# Node/browser tooling
+node_modules/
+package-lock.json
+playwright-report/
+test-results/
+blob-report/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+*.secret
+
+# Raw downloads and local media scratch
+downloads/
+raw/
+tmp/
+*.tmp
+*.bak
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
