@@ -345,6 +345,57 @@ def test_swagger_without_host_has_no_base():
     assert "servers" not in spec
 
 
+def test_swagger_without_host_uses_host_serving_the_spec():
+    # Swagger 2.0: "If the host is not included, the host serving the documentation is to be used."
+    doc = swagger_document()
+    del doc["host"]
+    spec, base = normalize_spec(doc, source="https://docs.example.com/swagger.json")
+    assert base == "https://docs.example.com/api"
+    del doc["basePath"]
+    _, base = normalize_spec(doc, source="https://docs.example.com/swagger.json")
+    assert base == "https://docs.example.com"
+
+
+def test_relative_server_url_resolves_against_spec_url():
+    # OpenAPI 3: server URLs may be relative to where the document is served.
+    doc = minimal_openapi()
+    doc["servers"] = [{"url": "/api/v3"}]
+    _, base = normalize_spec(doc, source="https://pets.example.com/api/v3/openapi.json")
+    assert base == "https://pets.example.com/api/v3"
+    doc["servers"] = [{"url": "v2"}]
+    _, base = normalize_spec(doc, source="https://pets.example.com/specs/openapi.json")
+    assert base == "https://pets.example.com/specs/v2"
+    # A local file has no location to resolve against: keep the old behaviour.
+    doc["servers"] = [{"url": "/api/v3"}]
+    _, base = normalize_spec(doc, source="/tmp/openapi.json")
+    assert base == "/api/v3"
+    # An absolute server URL is never rewritten.
+    doc["servers"] = [{"url": "https://api.example.com/v1"}]
+    _, base = normalize_spec(doc, source="https://other.example.com/openapi.json")
+    assert base == "https://api.example.com/v1"
+
+
+def test_path_level_servers_used_when_spec_has_no_top_level_servers():
+    doc = minimal_openapi()
+    del doc["servers"]
+    doc["paths"]["/items"]["servers"] = [{"url": "https://api.example.com"}, {"url": "https://backup.example.com"}]
+    doc["paths"]["/other"] = {
+        "get": {
+            "servers": [{"url": "https://api.example.com"}],
+            "responses": {"200": {"description": "ok"}},
+        }
+    }
+    assert resolve_base_url(doc) == "https://api.example.com"
+    # Operations that disagree, or one without servers, leave the base unset as before.
+    doc["paths"]["/other"]["get"]["servers"] = [{"url": "https://elsewhere.example.com"}]
+    assert resolve_base_url(doc) == ""
+    del doc["paths"]["/other"]["get"]["servers"]
+    assert resolve_base_url(doc) == ""
+    # Top-level servers still win.
+    doc["servers"] = [{"url": "https://top.example.com"}]
+    assert resolve_base_url(doc) == "https://top.example.com"
+
+
 def test_swagger_builds_catalog():
     from mcpforge.tools import build_catalog
 
@@ -589,3 +640,193 @@ def test_swagger_parameter_requires_name_and_location(parameter):
     }
     with pytest.raises(SpecError, match="string 'name' and 'in'"):
         normalize_spec(doc)
+
+
+def _write_yaml(path, data):
+    import json as _json
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(_json.dumps(data), encoding="utf-8")
+
+
+def test_split_spec_files_are_bundled(tmp_path):
+    # Like the Lichess spec: path items and schemas live in their own files,
+    # and those files use relative and local refs of their own.
+    _write_yaml(
+        tmp_path / "api.yaml",
+        {
+            "openapi": "3.0.3",
+            "info": {"title": "Split", "version": "1"},
+            "servers": [{"url": "https://api.example.com"}],
+            "paths": {"/users/{name}": {"$ref": "./paths/user.yaml"}},
+        },
+    )
+    _write_yaml(
+        tmp_path / "paths" / "user.yaml",
+        {
+            "get": {
+                "operationId": "getUser",
+                "parameters": [{"name": "name", "in": "path", "required": True, "schema": {"type": "string"}}],
+                "responses": {
+                    "200": {
+                        "description": "ok",
+                        "content": {"application/json": {"schema": {"$ref": "../schemas/user.yaml#/User"}}},
+                    }
+                },
+            }
+        },
+    )
+    _write_yaml(
+        tmp_path / "schemas" / "user.yaml",
+        {
+            "User": {"type": "object", "required": ["id"], "properties": {"id": {"type": "string"}, "perf": {"$ref": "#/Perf"}}},
+            "Perf": {"type": "object", "properties": {"rating": {"type": "integer"}}},
+        },
+    )
+    document = load_spec(str(tmp_path / "api.yaml"))
+    assert len(document["x-mcpforge-external"]) == 2
+    spec, base_url = normalize_spec(document, source=str(tmp_path / "api.yaml"))
+    from mcpforge.tools import build_catalog
+
+    tool = build_catalog(spec, base_url).tools[0]
+    assert tool.name == "get_user"
+    output = tool.output_schema
+    from mcpforge.schema import validate
+
+    assert validate({"id": "x", "perf": {"rating": 1}}, output, root=output) == []
+    assert validate({"id": "x", "perf": {"rating": "high"}}, output, root=output) != []
+
+
+def test_split_spec_refs_may_not_leave_the_spec_folder(tmp_path):
+    (tmp_path / "secret.yaml").write_text('{"User": {"type": "string"}}', encoding="utf-8")
+    spec_dir = tmp_path / "spec"
+    _write_yaml(
+        spec_dir / "api.yaml",
+        {
+            "openapi": "3.0.3",
+            "info": {"title": "Escape", "version": "1"},
+            "paths": {"/x": {"get": {"responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {"$ref": "../secret.yaml#/User"}}}}}}}},
+        },
+    )
+    with pytest.raises(SpecError, match="outside the spec's folder"):
+        load_spec(str(spec_dir / "api.yaml"))
+    _write_yaml(
+        spec_dir / "abs.yaml",
+        {"openapi": "3.0.3", "info": {"title": "A", "version": "1"}, "paths": {"/x": {"$ref": "file:///etc/passwd"}}},
+    )
+    with pytest.raises(SpecError, match="relative file path"):
+        load_spec(str(spec_dir / "abs.yaml"))
+
+
+def test_split_spec_from_url_stays_on_the_same_origin(monkeypatch):
+    from mcpforge import spec as spec_module
+
+    files = {
+        "https://specs.example.com/v1/api.json": {
+            "openapi": "3.0.3",
+            "info": {"title": "Remote", "version": "1"},
+            "paths": {"/a": {"$ref": "paths/a.json"}},
+        },
+        "https://specs.example.com/v1/paths/a.json": {
+            "get": {"operationId": "getA", "responses": {"200": {"description": "ok"}}}
+        },
+    }
+    fetched = []
+
+    def fake_read(source, max_bytes, budget):
+        fetched.append(source)
+        return files[source]
+
+    monkeypatch.setattr(spec_module, "_read_document", fake_read)
+    document = load_spec("https://specs.example.com/v1/api.json")
+    assert fetched == ["https://specs.example.com/v1/api.json", "https://specs.example.com/v1/paths/a.json"]
+    assert document["paths"]["/a"] == {"$ref": "#/x-mcpforge-external/d0"}
+    files["https://specs.example.com/v1/api.json"]["paths"]["/b"] = {"$ref": "https://evil.example.net/p.json"}
+    with pytest.raises(SpecError, match="leaves the spec's origin"):
+        load_spec("https://specs.example.com/v1/api.json")
+
+
+def test_split_spec_shares_the_size_budget(tmp_path):
+    _write_yaml(
+        tmp_path / "api.yaml",
+        {"openapi": "3.0.3", "info": {"title": "Big", "version": "1"}, "paths": {"/x": {"$ref": "big.yaml"}}},
+    )
+    (tmp_path / "big.yaml").write_text('{"get": {"description": "' + "x" * 5000 + '"}}', encoding="utf-8")
+    with pytest.raises(SpecError, match="exceed|exceeds"):
+        load_spec(str(tmp_path / "api.yaml"), max_bytes=3000)
+    assert "x-mcpforge-external" in load_spec(str(tmp_path / "api.yaml"), max_bytes=20000)
+
+
+def test_missing_servers_default_to_the_spec_origin():
+    # OpenAPI 3: no servers means a default server URL of "/", relative to the
+    # spec document (Spaceflight News, Fake REST API).
+    document = {
+        "openapi": "3.0.3",
+        "info": {"title": "No servers", "version": "1"},
+        "paths": {"/v4/articles/": {"get": {"responses": {"200": {"description": "ok"}}}}},
+    }
+    _, base = normalize_spec(document, source="https://api.example.com/v4/schema/")
+    assert base == "https://api.example.com"
+    _, base = normalize_spec(document, source="spec.json")
+    assert base == ""
+    _, base = normalize_spec(document)
+    assert base == ""
+    # Operations that disagree on their own servers keep needing --base-url.
+    split = json.loads(json.dumps(document))
+    split["paths"]["/a"] = {"get": {"servers": [{"url": "https://a.example.com"}], "responses": {"200": {"description": "ok"}}}}
+    _, base = normalize_spec(split, source="https://api.example.com/v4/schema/")
+    assert base == ""
+
+
+def test_bundler_leaves_refs_in_extensions_and_literals_alone(tmp_path):
+    # The Spotify spec keeps a stray file ref inside an x- extension; it is
+    # never resolved, so it must not stop the spec from loading.
+    spec_dir = tmp_path / "spec"
+    _write_yaml(
+        spec_dir / "api.yaml",
+        {
+            "openapi": "3.0.3",
+            "info": {"title": "Ext", "version": "1"},
+            "components": {"x-policy": {"$ref": "../policies.yaml"}},
+            "paths": {"/x": {"get": {"responses": {"200": {"description": "ok", "content": {"application/json": {"example": {"$ref": "../nope.yaml"}}}}}}}},
+        },
+    )
+    document = load_spec(str(spec_dir / "api.yaml"))
+    assert "x-mcpforge-external" not in document
+    assert document["components"]["x-policy"] == {"$ref": "../policies.yaml"}
+
+
+def test_directory_copies_resolve_relative_urls_against_x_origin():
+    # APIs.guru serves a copy of OpenFEC's spec; its relative server "/v1"
+    # belongs to the origin recorded in info.x-origin, not to the mirror.
+    document = {
+        "openapi": "3.0.0",
+        "info": {"title": "FEC", "version": "1", "x-origin": [{"format": "openapi", "url": "https://api.open.fec.gov/swagger/"}]},
+        "servers": [{"url": "/v1"}],
+        "paths": {"/candidates/": {"get": {"responses": {"200": {"description": "ok"}}}}},
+    }
+    mirror = "https://api.apis.guru/v2/specs/fec.gov/1.0/openapi.json"
+    assert normalize_spec(document, source=mirror)[1] == "https://api.open.fec.gov/v1"
+    swagger = {
+        "swagger": "2.0",
+        "info": {"title": "S", "version": "1", "x-origin": {"url": "https://api.example.org/docs/swagger.json"}},
+        "basePath": "/api",
+        "paths": {},
+    }
+    assert normalize_spec(swagger, source=mirror)[1] == "https://api.example.org/api"
+    assert normalize_spec({**document, "info": {"title": "F", "version": "1"}}, source=mirror)[1] == "https://api.apis.guru/v1"
+
+
+def test_bundler_accepts_yaml_number_keys(tmp_path):
+    # YAML response codes load as integers (geo.api.gouv.fr).
+    (tmp_path / "api.yaml").write_text(
+        "openapi: 3.0.0\ninfo: {title: Geo, version: '1'}\nservers: [{url: 'https://geo.example.fr'}]\n"
+        "paths:\n  /communes:\n    get:\n      responses:\n        200:\n          description: ok\n"
+        "          content: {application/json: {schema: {$ref: 'schemas.yaml#/Commune'}}}\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "schemas.yaml").write_text("Commune: {type: object}\n", encoding="utf-8")
+    document = load_spec(str(tmp_path / "api.yaml"))
+    assert document["paths"]["/communes"]["get"]["responses"][200]["content"]["application/json"]["schema"] == {
+        "$ref": "#/x-mcpforge-external/d0/Commune"
+    }

@@ -7,9 +7,11 @@ import re
 import secrets
 import socket
 import ssl
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -126,7 +128,8 @@ def validate_upstream_url(
         try:
             infos = socket.getaddrinfo(hostname, port, type=socket.SOCK_STREAM)
         except socket.gaierror as exc:
-            raise UpstreamError(f"could not resolve upstream host {hostname!r}: {exc}") from exc
+            error_class = TransientUpstreamError if exc.errno == socket.EAI_AGAIN else UpstreamError
+            raise error_class(f"could not resolve upstream host {hostname!r}: {exc}") from exc
         except OSError as exc:
             raise UpstreamError(f"could not resolve upstream host {hostname!r}: {exc}") from exc
         if not infos:
@@ -340,17 +343,27 @@ def build_request_url(
         value = values_by_name.get(placeholder)
         return _serialize_path_param(param, value)
 
-    rendered_path = PATH_TEMPLATE_RE.sub(replace_path, binding.path)
+    # Some generated specs make path keys unique with a fragment
+    # ("/#Action=X", "/{Bucket}#cors") or put a literal query in the path
+    # ("/rest?method=x"). A fragment is never sent; a literal query is kept.
+    template, _, _ = binding.path.partition("#")
+    template, _, literal_query = template.partition("?")
+    rendered_path = PATH_TEMPLATE_RE.sub(replace_path, template)
     base_path = parsed_base.path.rstrip("/")
     if not rendered_path.startswith("/"):
         rendered_path = "/" + rendered_path
     joined_path = (base_path + rendered_path) if base_path else rendered_path
     if not joined_path.startswith("/"):
         joined_path = "/" + joined_path
-    pairs: list[tuple[str, str]] = []
+    pairs: list[tuple[str, str | None]] = []
     if parsed_base.query:
         for key, value in urllib.parse.parse_qsl(parsed_base.query, keep_blank_values=True):
             pairs.append((_encode_query_key(key), _encode_query_value(value, False)))
+    if literal_query:
+        for piece in PATH_TEMPLATE_RE.sub(replace_path, literal_query).split("&"):
+            if piece:
+                key, sep, value = piece.partition("=")
+                pairs.append((key, value if sep else None))
     headers_for_cookies = options.extra_headers
     cookie_parts: list[str] = []
     existing_cookie = None
@@ -376,7 +389,7 @@ def build_request_url(
             _apply_auth_query(pairs, options.auth)
         elif options.auth.location == "cookie":
             _apply_auth_cookie(cookie_parts, options.auth)
-    query = "&".join(f"{key}={value}" for key, value in pairs)
+    query = "&".join(key if value is None else f"{key}={value}" for key, value in pairs)
     return urllib.parse.urlunsplit(
         (parsed_base.scheme, parsed_base.netloc, joined_path, query, "")
     )
@@ -396,8 +409,12 @@ def _encode_body(binding: ToolBinding, arguments: dict) -> tuple[bytes | None, s
     if kind == "form":
         if value is None:
             return b"", binding.body_content_type or "application/x-www-form-urlencoded"
+        if isinstance(value, str):
+            # The spec declares the form body as one string: send it as the
+            # already-encoded form text ("a=1&b=2").
+            return value.encode("utf-8"), binding.body_content_type or "application/x-www-form-urlencoded"
         if not isinstance(value, dict):
-            raise UpstreamError("form request body must be a JSON object")
+            raise UpstreamError("form request body must be a JSON object or an encoded form string")
         pairs: list[tuple[str, str]] = []
         for key, item in value.items():
             if item is None:
@@ -413,7 +430,9 @@ def _encode_body(binding: ToolBinding, arguments: dict) -> tuple[bytes | None, s
         return encoded, binding.body_content_type or "application/x-www-form-urlencoded"
     if kind == "multipart":
         if not isinstance(value, dict):
-            raise UpstreamError("multipart request body must be a JSON object")
+            # The spec gives the multipart body a non-object schema (one file or
+            # a list of values) and so names no part: send it as the "file" part.
+            value = {"file": value}
         boundary = "----mcpforge" + secrets.token_hex(12)
         chunks: list[bytes] = []
         for key, item in value.items():
@@ -505,11 +524,59 @@ class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def _read_limited(stream, limit: int) -> tuple[bytes, bool]:
-    data = stream.read(limit + 1)
+def _read_limited(stream, limit: int, timeout: float | None = None) -> tuple[bytes, bool]:
+    # The socket timeout bounds each read, not the whole body: a server that
+    # sends a few bytes every few seconds would otherwise hold a call forever.
+    deadline = None if timeout is None else time.monotonic() + timeout
+    read = getattr(stream, "read1", None) or stream.read
+    chunks: list[bytes] = []
+    size = 0
+    while size <= limit:
+        if deadline is not None and time.monotonic() > deadline:
+            raise UpstreamError(f"upstream response body did not arrive within {timeout:g}s")
+        chunk = read(min(65536, limit + 1 - size))
+        if not chunk:
+            break
+        chunks.append(chunk)
+        size += len(chunk)
+    data = b"".join(chunks)
     if len(data) > limit:
-        return data[:limit], True
-    return data, False
+        data, truncated = data[:limit], True
+    else:
+        truncated = False
+    headers = getattr(stream, "headers", None)
+    encoding = ""
+    if headers is not None:
+        encoding = str(headers.get("Content-Encoding") or "").strip().lower()
+    if encoding in ("", "identity") or not data:
+        return data, truncated
+    return _decode_content_encoding(data, truncated, encoding, limit)
+
+
+def _decode_content_encoding(data: bytes, truncated: bool, encoding: str, limit: int) -> tuple[bytes, bool]:
+    """Undo gzip/deflate even when not asked for (some servers always
+    compress). The decoded size is held to the same limit, so a small
+    compressed body cannot expand without bound."""
+    if encoding in ("gzip", "x-gzip"):
+        decoders = [zlib.decompressobj(16 + zlib.MAX_WBITS)]
+    elif encoding == "deflate":
+        # "deflate" is zlib-wrapped by the standard, raw deflate in practice too.
+        decoders = [zlib.decompressobj(), zlib.decompressobj(-zlib.MAX_WBITS)]
+    else:
+        raise UpstreamError(
+            f"upstream response uses Content-Encoding {encoding!r}, which mcpforge cannot decode"
+        )
+    last_error = None
+    for decoder in decoders:
+        try:
+            out = decoder.decompress(data, limit + 1)
+        except zlib.error as exc:
+            last_error = exc
+            continue
+        if len(out) > limit or decoder.unconsumed_tail:
+            return out[:limit], True
+        return out, truncated
+    raise UpstreamError(f"upstream sent a corrupt {encoding} response body: {last_error}")
 
 
 def _is_text_content_type(base: str, raw: bytes) -> bool:
@@ -589,6 +656,14 @@ def _build_response(
     )
 
 
+def _is_transient(reason) -> bool:
+    if isinstance(reason, (ConnectionResetError, ConnectionAbortedError, BrokenPipeError,
+                           http.client.RemoteDisconnected, http.client.IncompleteRead,
+                           ssl.SSLEOFError)):
+        return True
+    return isinstance(reason, socket.gaierror) and reason.errno == socket.EAI_AGAIN
+
+
 def _redact(message: str, options: CallerOptions) -> str:
     if options.auth is not None and options.auth.value:
         message = message.replace(options.auth.value, "***")
@@ -609,11 +684,34 @@ def _sanitize_redirect_location(location: str) -> str:
     return location
 
 
+class TransientUpstreamError(UpstreamError):
+    """A dropped connection or a temporary DNS failure: worth one retry for a
+    request that is safe to repeat."""
+
+
+RETRY_METHODS = ("GET", "HEAD", "OPTIONS")
+
+
 def execute_tool(
     binding: ToolBinding,
     arguments: dict,
     options: CallerOptions,
     auth_allowed: bool = True,
+) -> UpstreamResponse:
+    try:
+        return _execute_once(binding, arguments, options, auth_allowed)
+    except TransientUpstreamError:
+        if binding.method.upper() not in RETRY_METHODS:
+            raise
+    time.sleep(0.5)
+    return _execute_once(binding, arguments, options, auth_allowed)
+
+
+def _execute_once(
+    binding: ToolBinding,
+    arguments: dict,
+    options: CallerOptions,
+    auth_allowed: bool,
 ) -> UpstreamResponse:
     url = build_request_url(binding, arguments, options, auth_allowed)
     validate_upstream_url(url, options)
@@ -629,7 +727,7 @@ def execute_tool(
         request = urllib.request.Request(url, data=body, headers=headers, method=method)
         try:
             with opener.open(request, timeout=options.timeout) as response:
-                raw, truncated = _read_limited(response, options.max_response_bytes)
+                raw, truncated = _read_limited(response, options.max_response_bytes, options.timeout)
                 return _build_response(
                     response.status,
                     str(getattr(response, "reason", "") or ""),
@@ -686,7 +784,7 @@ def execute_tool(
                 redirects += 1
                 continue
             try:
-                raw, truncated = _read_limited(exc, options.max_response_bytes)
+                raw, truncated = _read_limited(exc, options.max_response_bytes, options.timeout)
             except Exception:
                 raw, truncated = b"", False
             header_message = exc.headers
@@ -702,14 +800,17 @@ def execute_tool(
                 raise UpstreamError(
                     f"upstream request timed out after {options.timeout:g}s"
                 ) from None
-            raise UpstreamError(
+            error_class = TransientUpstreamError if _is_transient(reason) else UpstreamError
+            raise error_class(
                 f"upstream request failed: {_redact(str(reason), options)}"
             ) from None
         except ssl.SSLError as exc:
-            raise UpstreamError(
+            error_class = TransientUpstreamError if _is_transient(exc) else UpstreamError
+            raise error_class(
                 f"upstream TLS handshake failed: {_redact(str(exc), options)}"
             ) from None
         except (http.client.HTTPException, OSError, ValueError) as exc:
-            raise UpstreamError(
+            error_class = TransientUpstreamError if _is_transient(exc) else UpstreamError
+            raise error_class(
                 f"upstream request failed: {_redact(str(exc), options)}"
             ) from None

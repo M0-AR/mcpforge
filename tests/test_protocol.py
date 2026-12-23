@@ -498,6 +498,7 @@ def test_tools_call_response_failures_and_raw_formats(example_spec_path):
     result = reply["result"]
     assert result["isError"] is True
     assert "exceeded the configured limit" in result["content"][0]["text"]
+    assert "--max-response-bytes" in result["content"][0]["text"]
     assert "Preview:" in result["content"][0]["text"]
 
     core_raw, raw_caller = make_raw_core()
@@ -719,3 +720,97 @@ def test_auth_allowed_for_specs_without_declared_schemes():
     auth = AuthConfig("header", "Authorization", "tok", "Bearer ")
     assert allowed_names(catalog, auth) == {"open_op", "optional_op"}
     assert allowed_names(catalog, None) == set()
+
+
+def test_unadvertised_large_output_schema_is_still_enforced():
+    spec = {
+        "openapi": "3.0.3",
+        "info": {"title": "Big", "version": "1"},
+        "servers": [{"url": "https://api.example.com"}],
+        "paths": {
+            "/big": {
+                "get": {
+                    "operationId": "big",
+                    "responses": {
+                        "200": {
+                            "description": "ok",
+                            "content": {
+                                "application/json": {
+                                    "schema": {
+                                        "type": "object",
+                                        "required": ["id"],
+                                        "properties": {
+                                            "id": {"type": "integer"},
+                                            **{f"f{i}": {"type": "string", "description": "x" * 400} for i in range(200)},
+                                        },
+                                    }
+                                }
+                            },
+                        }
+                    },
+                }
+            }
+        },
+    }
+    catalog = build_catalog(spec, "https://api.example.com")
+    body = {"id": "not-an-integer"}
+
+    def caller(binding, arguments):
+        raw = json.dumps(body).encode()
+        return UpstreamResponse(
+            status=200, reason="OK", headers={}, body=raw, text=raw.decode(),
+            content_type="application/json", is_json=True, json_value=body,
+            json_error=None, truncated=False, is_text=True, url="https://api.example.com/big",
+        )
+
+    core = McpServerCore(catalog, caller)
+    listed, _ = core.dispatch({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
+    assert "outputSchema" not in listed["result"]["tools"][0]
+    reply, _ = core.dispatch({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "big", "arguments": {}}})
+    assert reply["result"]["isError"] is True
+    assert "did not match the tool outputSchema" in reply["result"]["content"][0]["text"]
+    body = {"id": 7}
+    reply, _ = core.dispatch({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "big", "arguments": {}}})
+    assert reply["result"]["isError"] is False and reply["result"]["structuredContent"] == {"id": 7}
+
+
+def test_output_schema_warn_mode_passes_drifting_response_with_warning():
+    spec = {
+        "openapi": "3.0.3",
+        "info": {"title": "Drift", "version": "1"},
+        "servers": [{"url": "https://api.example.com"}],
+        "paths": {
+            "/alerts": {
+                "get": {
+                    "operationId": "alerts",
+                    "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {
+                        "type": "object", "properties": {"trend": {"type": "string", "enum": ["up", "down"]}}}}}}},
+                }
+            }
+        },
+    }
+    body = {"trend": None}
+
+    def caller(binding, arguments):
+        raw = json.dumps(body).encode()
+        return UpstreamResponse(
+            status=200, reason="OK", headers={}, body=raw, text=raw.decode(),
+            content_type="application/json", is_json=True, json_value=body,
+            json_error=None, truncated=False, is_text=True, url="https://api.example.com/alerts",
+        )
+
+    call = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "alerts", "arguments": {}}}
+    strict = McpServerCore(build_catalog(spec, "https://api.example.com"), caller)
+    assert strict.dispatch(call)[0]["result"]["isError"] is True
+    warn = McpServerCore(build_catalog(spec, "https://api.example.com"), caller, output_schema_mode="warn")
+    result = warn.dispatch(call)[0]["result"]
+    assert result["isError"] is False
+    assert result["structuredContent"] == {"trend": None}
+    assert result["content"][0]["text"].startswith("[mcpforge warning: this response does not match")
+    assert "$.trend" in result["content"][0]["text"]
+    try:
+        McpServerCore(build_catalog(spec, "https://api.example.com"), caller, output_schema_mode="loose")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("unknown mode accepted")

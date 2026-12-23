@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import re
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -12,9 +15,22 @@ HTTP_METHODS = ("get", "post", "put", "patch", "delete", "head", "options")
 MAX_SPEC_BYTES = 10 * 1024 * 1024
 
 
+EXTERNAL_KEY = "x-mcpforge-external"
+MAX_EXTERNAL_DOCUMENTS = 500
+
+
 def load_spec(source: str, max_bytes: int = MAX_SPEC_BYTES) -> dict:
+    """Load a spec from a file or http(s) URL. A spec split over several files
+    (``$ref: ./paths/users.yaml#/get``) is bundled into one document."""
+    budget = [max_bytes]
+    document = _read_document(source, max_bytes, budget)
+    return bundle_external_refs(document, source, max_bytes, budget)
+
+
+def _read_document(source: str, max_bytes: int, budget: list[int]) -> dict:
     if max_bytes <= 0:
         raise SpecError("max spec size must be > 0")
+    max_bytes = min(max_bytes, budget[0])
     if re.match(r"^https?://", source, re.I):
         request = urllib.request.Request(
             source,
@@ -24,11 +40,21 @@ def load_spec(source: str, max_bytes: int = MAX_SPEC_BYTES) -> dict:
             },
         )
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        try:
-            with opener.open(request, timeout=30) as response:
-                raw = response.read(max_bytes + 1)
-        except Exception as exc:
-            raise SpecError(f"could not load spec from URL: {exc}") from exc
+        attempt = 0
+        while True:
+            try:
+                with opener.open(request, timeout=30) as response:
+                    raw = response.read(max_bytes + 1)
+                break
+            except urllib.error.HTTPError as exc:
+                raise SpecError(f"could not load spec from URL: {exc}") from exc
+            except Exception as exc:
+                # A split spec can need hundreds of fetches; retry a dropped
+                # connection twice before giving up.
+                attempt += 1
+                if attempt >= 3:
+                    raise SpecError(f"could not load spec from URL: {exc}") from exc
+                time.sleep(attempt)
         if len(raw) > max_bytes:
             raise SpecError(f"spec exceeds {max_bytes} bytes")
         try:
@@ -47,7 +73,127 @@ def load_spec(source: str, max_bytes: int = MAX_SPEC_BYTES) -> dict:
             text = raw.decode("utf-8-sig")
         except UnicodeDecodeError as exc:
             raise SpecError(f"spec is not valid UTF-8: {exc}") from exc
+    budget[0] -= len(raw)
     return parse_spec_text(text, source)
+
+
+def _external_target(ref_path: str, base: str, root_source: str) -> str:
+    """Where an external $ref points, checked against the root spec's location:
+    for a URL spec, only the same origin; for a file spec, only files in the
+    spec's own folder tree."""
+    if _is_http_url(root_source):
+        target = urllib.parse.urljoin(base, ref_path)
+        root_parts = urllib.parse.urlsplit(root_source)
+        parts = urllib.parse.urlsplit(target)
+        if (parts.scheme.lower(), parts.netloc.lower()) != (
+            root_parts.scheme.lower(),
+            root_parts.netloc.lower(),
+        ):
+            raise SpecError(
+                f"external $ref {ref_path!r} leaves the spec's origin "
+                f"({root_parts.scheme}://{root_parts.netloc}); bundle it into the spec first"
+            )
+        return urllib.parse.urlunsplit(parts._replace(fragment=""))
+    if re.match(r"^[a-z][a-z0-9+.-]*:", ref_path, re.I) or ref_path.startswith(("/", "\\")):
+        raise SpecError(
+            f"external $ref {ref_path!r} must be a relative file path for a file spec"
+        )
+    root_dir = os.path.dirname(os.path.abspath(root_source))
+    target = os.path.normpath(
+        os.path.join(os.path.dirname(os.path.abspath(base)), urllib.parse.unquote(ref_path))
+    )
+    if os.path.commonpath([root_dir, target]) != root_dir:
+        raise SpecError(f"external $ref {ref_path!r} points outside the spec's folder")
+    return target
+
+
+def bundle_external_refs(
+    document: dict,
+    source: str,
+    max_bytes: int = MAX_SPEC_BYTES,
+    budget: list[int] | None = None,
+) -> dict:
+    """Bring every external ``$ref`` into the document.
+
+    Each referenced file is stored whole under ``x-mcpforge-external`` and
+    every ref is rewritten to a local pointer into it, including the local
+    ``#/...`` refs inside that file, which point at that file's own root.
+    """
+    if budget is None:
+        budget = [max_bytes]
+    documents: dict[str, tuple[str, dict]] = {}
+    pending: list[tuple[str, dict, str | None]] = [(source, document, None)]
+
+    def rewrite(node, base: str, prefix: str | None):
+        if isinstance(node, dict):
+            ref = node.get("$ref")
+            out = {}
+            for key, value in node.items():
+                if key == "$ref" and isinstance(ref, str):
+                    out[key] = rewrite_ref(ref, base, prefix)
+                elif key in LITERAL_KEYS or (isinstance(key, str) and key.startswith("x-")):
+                    # Literal values and vendor extensions are never resolved
+                    # (as in check_refs), so a stray ref there is left alone.
+                    out[key] = value
+                else:
+                    out[key] = rewrite(value, base, prefix)
+            return out
+        if isinstance(node, list):
+            return [rewrite(value, base, prefix) for value in node]
+        return node
+
+    def rewrite_ref(ref: str, base: str, prefix: str | None) -> str:
+        if ref.startswith("#"):
+            return ref if prefix is None else prefix + ref[1:]
+        ref_path, _, fragment = ref.partition("#")
+        if not ref_path:
+            return ref
+        target = _external_target(ref_path, base, source)
+        if target == os.path.abspath(source) or target == source:
+            return "#" + fragment if fragment else "#"
+        if target not in documents:
+            if len(documents) >= MAX_EXTERNAL_DOCUMENTS:
+                raise SpecError(
+                    f"spec references more than {MAX_EXTERNAL_DOCUMENTS} external documents"
+                )
+            if budget[0] <= 0:
+                raise SpecError(f"spec and its external $ref files exceed {max_bytes} bytes")
+            loaded = _read_document(target, max_bytes, budget)
+            key = f"#/{EXTERNAL_KEY}/d{len(documents)}"
+            documents[target] = (key, loaded)
+            pending.append((target, loaded, key))
+        key = documents[target][0]
+        return key + fragment if fragment else key
+
+    def has_external(node) -> bool:
+        if isinstance(node, dict):
+            ref = node.get("$ref")
+            if isinstance(ref, str) and not ref.startswith("#"):
+                return True
+            return any(
+                has_external(value)
+                for key, value in node.items()
+                if key not in LITERAL_KEYS and not (isinstance(key, str) and key.startswith("x-"))
+            )
+        if isinstance(node, list):
+            return any(has_external(value) for value in node)
+        return False
+
+    if not has_external(document):
+        return document
+    bundled: dict[str, dict] = {}
+    root = None
+    while pending:
+        base, node, prefix = pending.pop(0)
+        converted = rewrite(node, base, prefix)
+        if prefix is None:
+            root = converted
+        else:
+            bundled[prefix.rsplit("/", 1)[1]] = converted
+    assert root is not None
+    root = dict(root)
+    root[EXTERNAL_KEY] = bundled
+    return root
 
 
 def parse_spec_text(text: str, source: str = "<spec>") -> dict:
@@ -97,7 +243,12 @@ def deref(root: dict, node):
     return node
 
 
-def normalize_spec(document: dict, base_url: str | None = None) -> tuple[dict, str]:
+def normalize_spec(
+    document: dict, base_url: str | None = None, *, source: str | None = None
+) -> tuple[dict, str]:
+    """Normalize a spec. ``source`` is where it was loaded from; when it is an
+    http(s) URL, relative server URLs (OpenAPI 3) and a missing ``host``
+    (Swagger 2.0) resolve against it, as both specifications require."""
     if not isinstance(document, dict):
         raise SpecError("spec must be an object")
     version = document.get("openapi")
@@ -107,13 +258,73 @@ def normalize_spec(document: dict, base_url: str | None = None) -> tuple[dict, s
         spec = copy.deepcopy(document)
     elif str(document.get("swagger", "")) == "2.0":
         spec = _swagger_to_openapi(document)
+        location = _document_location(document, source)
+        if "servers" not in spec and _is_http_url(location):
+            parts = urllib.parse.urlsplit(location)
+            base_path = document.get("basePath") if isinstance(document.get("basePath"), str) else ""
+            spec["servers"] = [{"url": f"{parts.scheme}://{parts.netloc}{base_path}"}]
     else:
         raise SpecError("spec must declare 'openapi: 3.x' or 'swagger: \"2.0\"'")
     if not isinstance(spec.get("paths", {}), dict):
         raise SpecError("'paths' must be an object")
     check_refs(spec)
-    resolved_base = resolve_base_url(spec, base_url)
+    resolved_base = resolve_base_url(spec, base_url, source=_document_location(document, source))
     return spec, resolved_base
+
+
+def _document_location(document: dict, source: str | None) -> str | None:
+    """Where relative URLs in the spec resolve from. A copy taken from an API
+    directory (APIs.guru) records its real location in ``info.x-origin``;
+    that location, not the mirror's, is what relative server URLs mean."""
+    info = document.get("info") if isinstance(document.get("info"), dict) else {}
+    origins = info.get("x-origin")
+    if isinstance(origins, dict):
+        origins = [origins]
+    if isinstance(origins, list):
+        for origin in origins:
+            url = origin.get("url") if isinstance(origin, dict) else None
+            if _is_http_url(url):
+                return url
+    return source
+
+
+def _is_http_url(value: str | None) -> bool:
+    return isinstance(value, str) and re.match(r"^https?://", value, re.I) is not None
+
+
+def _shared_operation_servers(spec: dict):
+    """Servers declared on every operation (path or operation level), if all agree."""
+    paths = spec.get("paths") if isinstance(spec.get("paths"), dict) else {}
+    shared = None
+    for raw_item in paths.values():
+        item = deref(spec, raw_item) if isinstance(raw_item, dict) else raw_item
+        if not isinstance(item, dict):
+            continue
+        for method in HTTP_METHODS:
+            op = item.get(method)
+            if not isinstance(op, dict):
+                continue
+            servers = op.get("servers") or item.get("servers")
+            if not isinstance(servers, list) or not servers or not isinstance(servers[0], dict):
+                return None
+            if shared is None:
+                shared = servers
+            elif servers[0].get("url") != shared[0].get("url"):
+                return None
+    return shared
+
+
+def _any_operation_servers(spec: dict) -> bool:
+    paths = spec.get("paths") if isinstance(spec.get("paths"), dict) else {}
+    for raw_item in paths.values():
+        item = deref(spec, raw_item) if isinstance(raw_item, dict) else raw_item
+        if not isinstance(item, dict):
+            continue
+        if item.get("servers"):
+            return True
+        if any(isinstance(item.get(m), dict) and item[m].get("servers") for m in HTTP_METHODS):
+            return True
+    return False
 
 
 REF_MAP_KEYS = {
@@ -178,10 +389,16 @@ def check_refs(spec: dict) -> None:
     walk(spec)
 
 
-def resolve_base_url(spec: dict, override: str | None = None) -> str:
+def resolve_base_url(spec: dict, override: str | None = None, *, source: str | None = None) -> str:
     if override:
         return override.strip().rstrip("/")
     servers = spec.get("servers")
+    if not isinstance(servers, list) or not servers:
+        servers = _shared_operation_servers(spec)
+    if (not isinstance(servers, list) or not servers) and _is_http_url(source) and not _any_operation_servers(spec):
+        # OpenAPI 3: with no servers at all, the default server URL is "/",
+        # relative to where the spec was loaded from.
+        servers = [{"url": "/"}]
     if not isinstance(servers, list) or not servers:
         return ""
     for server in servers:
@@ -200,6 +417,9 @@ def resolve_base_url(spec: dict, override: str | None = None) -> str:
         url = re.sub(r"\{([^{}]+)\}", replace, url).strip()
         if "{" in url or "}" in url:
             raise SpecError(f"server URL has variables without defaults: {url}")
+        if _is_http_url(source) and not urllib.parse.urlsplit(url).scheme:
+            url = urllib.parse.urljoin(source, url)
+            return url.rstrip("/")
         return url.rstrip("/") if url != "/" else ""
     return ""
 

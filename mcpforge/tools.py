@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from dataclasses import dataclass, field
 from typing import Any
@@ -14,12 +15,17 @@ IDEMPOTENT_METHODS = {"get", "head", "options", "put", "delete"}
 MAX_TOOL_NAME = 64
 MAX_DESCRIPTION = 2000
 MAX_TITLE = 120
+# An outputSchema larger than this is still enforced on every response but is
+# not sent in tools/list: some specs (Stripe) expand to ~700 KB per tool, which
+# no client or model context can use.
+MAX_ADVERTISED_OUTPUT_SCHEMA = 64 * 1024
 DEFAULT_INSTRUCTIONS_LIMIT = 512
 
 _UNSAFE_CHARS = re.compile(
     r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]"
 )
 _PATH_PARAM = re.compile(r"\{([^{}]+)\}")
+_HEADER_TOKEN = re.compile(r"[!#$%&'*+\-.^_`|~0-9A-Za-z]+")
 
 
 @dataclass
@@ -51,6 +57,7 @@ class ToolBinding:
     output_schema: dict | None = None
     annotations: dict = field(default_factory=dict)
     security: list[dict] | None = None
+    advertise_output_schema: bool = True
 
     def to_mcp(self) -> dict:
         tool: dict[str, Any] = {
@@ -59,7 +66,7 @@ class ToolBinding:
             "description": self.description,
             "inputSchema": self.input_schema,
         }
-        if self.output_schema is not None:
+        if self.output_schema is not None and self.advertise_output_schema:
             tool["outputSchema"] = self.output_schema
         tool["annotations"] = dict(self.annotations)
         return tool
@@ -373,6 +380,13 @@ def build_catalog(
             warnings,
         )
         tools.append(binding)
+    hidden = [tool.name for tool in tools if tool.output_schema is not None and not tool.advertise_output_schema]
+    if hidden:
+        shown = ", ".join(hidden[:5]) + (f", ... (+{len(hidden) - 5} more)" if len(hidden) > 5 else "")
+        warnings.append(
+            f"{len(hidden)} tools have an outputSchema over {MAX_ADVERTISED_OUTPUT_SCHEMA // 1024} KiB; "
+            f"it is enforced on responses but not sent in tools/list: {shown}"
+        )
     catalog = ToolCatalog(
         name=server_name,
         title=api_title,
@@ -418,6 +432,13 @@ def _build_binding(
         if not isinstance(pname, str) or not isinstance(location, str):
             continue
         if location not in ("path", "query", "header", "cookie"):
+            continue
+        if not pname.strip() or (
+            location == "header" and not _HEADER_TOKEN.fullmatch(pname)
+        ):
+            warnings.append(
+                f"{tool_name}: {location} parameter {pname!r} has an empty or invalid name; skipped."
+            )
             continue
         key = (location, pname)
         if key not in merged:
@@ -538,6 +559,10 @@ def _build_binding(
         "openWorldHint": True,
     }
     security = _response_security(spec, op)
+    advertise_output = output_schema is None or (
+        len(json.dumps(output_schema, ensure_ascii=False, separators=(",", ":")))
+        <= MAX_ADVERTISED_OUTPUT_SCHEMA
+    )
     return ToolBinding(
         name=tool_name,
         title=title,
@@ -554,4 +579,5 @@ def _build_binding(
         output_schema=output_schema,
         annotations=annotations,
         security=security,
+        advertise_output_schema=advertise_output,
     )

@@ -291,8 +291,12 @@ def test_form_multipart_and_raw_bodies(upstream):
     record = upstream.records[-1]
     assert record["headers"]["content-type"] == "application/x-www-form-urlencoded"
     assert record["body"] == b"a=1&b=x&b=y"
+    # A spec may declare the form body as one string (spoonacular): it is sent
+    # as already-encoded form text.
+    execute_tool(form_tool, {"body": "text=I like tacos&lang=en"}, local_options())
+    assert upstream.records[-1]["body"] == b"text=I like tacos&lang=en"
     with pytest.raises(UpstreamError):
-        execute_tool(form_tool, {"body": "not-object"}, local_options())
+        execute_tool(form_tool, {"body": ["not", "object"]}, local_options())
 
     multipart_tool = tool_for(
         upstream.base_url,
@@ -308,8 +312,13 @@ def test_form_multipart_and_raw_bodies(upstream):
     assert 'name="a"' in text and "hello" in text
     assert text.count('name="b"') == 2
     assert text.rstrip().endswith("--")
-    with pytest.raises(UpstreamError):
-        execute_tool(multipart_tool, {"body": "not-object"}, local_options())
+    # A non-object multipart body (Jira's file upload) names no part: it goes
+    # out as the "file" part, one part per list item.
+    execute_tool(multipart_tool, {"body": "file-bytes"}, local_options())
+    text = upstream.records[-1]["body"].decode("utf-8")
+    assert text.count('name="file"') == 1 and "file-bytes" in text
+    execute_tool(multipart_tool, {"body": ["c1", "c2"]}, local_options())
+    assert upstream.records[-1]["body"].decode("utf-8").count('name="file"') == 2
 
     raw_tool = tool_for(
         upstream.base_url,
@@ -733,3 +742,157 @@ def test_transport_error_mapping_and_redirect_header_validation(upstream, monkey
         )
         with pytest.raises(UpstreamError, match=message):
             execute_tool(tool, {}, local_options())
+
+
+def test_path_fragment_and_literal_query_in_path_template(upstream):
+    # Generated specs (AWS, Box) make path keys unique with a fragment that is
+    # never sent; the declared query parameters must still go out.
+    aws_tool = tool_for(
+        upstream.base_url,
+        "/#Action=DescribeThing",
+        parameters=[
+            {"name": "Action", "in": "query", "required": True, "schema": {"type": "string", "enum": ["DescribeThing"]}},
+            {"name": "Limit", "in": "query", "schema": {"type": "integer"}},
+        ],
+    )
+    url = build_request_url(aws_tool, {"Action": "DescribeThing", "Limit": 3}, local_options(), True)
+    parsed, query = parse_query(url)
+    assert "#" not in url and parsed.path == "/"
+    assert query == [("Action", "DescribeThing"), ("Limit", "3")]
+
+    s3_tool = tool_for(
+        upstream.base_url,
+        "/{Bucket}#cors",
+        parameters=[{"name": "Bucket", "in": "path", "required": True, "schema": {"type": "string"}}],
+    )
+    url = build_request_url(s3_tool, {"Bucket": "b1"}, local_options(), True)
+    assert urllib.parse.urlsplit(url).path == "/b1"
+
+    # A literal query in the path (Flickr, Weatherbit) is kept and joined with
+    # the declared query parameters by "&", placeholders filled.
+    weather_tool = tool_for(
+        upstream.base_url,
+        "/alerts?lat={lat}&lon={lon}",
+        parameters=[
+            {"name": "lat", "in": "path", "required": True, "schema": {"type": "number"}},
+            {"name": "lon", "in": "path", "required": True, "schema": {"type": "number"}},
+            {"name": "key", "in": "query", "schema": {"type": "string"}},
+        ],
+    )
+    url = build_request_url(weather_tool, {"lat": 1.5, "lon": 2, "key": "k"}, local_options(), True)
+    parsed, query = parse_query(url)
+    assert parsed.path == "/alerts"
+    assert query == [("lat", "1.5"), ("lon", "2"), ("key", "k")]
+
+    flag_tool = tool_for(upstream.base_url, "/rest?method=flickr.test&flag")
+    url = build_request_url(flag_tool, {}, local_options(), True)
+    assert url.endswith("/rest?method=flickr.test&flag")
+    execute_tool(flag_tool, {}, local_options())
+    assert upstream.records[-1]["path"] == "/rest"
+
+
+def test_compressed_response_bodies_are_decoded_within_the_limit():
+    import gzip
+    import io
+    import zlib
+
+    from mcpforge.upstream import _read_limited
+
+    class Stream(io.BytesIO):
+        def __init__(self, data, encoding):
+            super().__init__(data)
+            self.headers = {"Content-Encoding": encoding}
+
+    body = b'{"ok": true, "pad": "' + b"x" * 1000 + b'"}'
+    assert _read_limited(Stream(gzip.compress(body), "gzip"), 10_000) == (body, False)
+    assert _read_limited(Stream(zlib.compress(body), "deflate"), 10_000) == (body, False)
+    raw_deflate = zlib.compressobj(wbits=-zlib.MAX_WBITS)
+    raw = raw_deflate.compress(body) + raw_deflate.flush()
+    assert _read_limited(Stream(raw, "deflate"), 10_000) == (body, False)
+    assert _read_limited(Stream(body, "identity"), 10_000) == (body, False)
+    # A small compressed body that expands past the limit is cut, not expanded.
+    bomb = gzip.compress(b"0" * 5_000_000)
+    data, truncated = _read_limited(Stream(bomb, "gzip"), 1000)
+    assert truncated is True and len(data) == 1000
+    with pytest.raises(UpstreamError, match="cannot decode"):
+        _read_limited(Stream(b"\x00\x01", "br"), 1000)
+    with pytest.raises(UpstreamError, match="corrupt gzip"):
+        _read_limited(Stream(b"not gzip at all", "gzip"), 1000)
+
+
+def test_safe_requests_retry_once_on_a_dropped_connection(upstream, monkeypatch):
+    import http.client
+    import socket
+
+    from mcpforge import upstream as upstream_module
+    from mcpforge.upstream import TransientUpstreamError, _is_transient
+
+    assert _is_transient(http.client.RemoteDisconnected("closed"))
+    assert _is_transient(ConnectionResetError(104, "reset"))
+    assert _is_transient(socket.gaierror(socket.EAI_AGAIN, "Temporary failure in name resolution"))
+    assert not _is_transient(socket.gaierror(socket.EAI_NONAME, "Name or service not known"))
+    assert not _is_transient(TimeoutError("timed out"))
+
+    monkeypatch.setattr(upstream_module.time, "sleep", lambda seconds: None)
+    real_once = upstream_module._execute_once
+    calls = []
+
+    def flaky_once(binding, arguments, options, auth_allowed):
+        calls.append(binding.method)
+        if len(calls) == 1:
+            raise TransientUpstreamError("upstream request failed: Remote end closed connection")
+        return real_once(binding, arguments, options, auth_allowed)
+
+    monkeypatch.setattr(upstream_module, "_execute_once", flaky_once)
+    get_tool = tool_for(upstream.base_url, "/echo")
+    assert execute_tool(get_tool, {}, local_options()).status == 200
+    assert calls == ["GET", "GET"]
+
+    calls.clear()
+    post_tool = tool_for(upstream.base_url, "/echo", method="post")
+    with pytest.raises(TransientUpstreamError):
+        execute_tool(post_tool, {}, local_options())
+    assert calls == ["POST"]
+
+    calls.clear()
+
+    def always_down(binding, arguments, options, auth_allowed):
+        calls.append(binding.method)
+        raise TransientUpstreamError("upstream request failed: reset")
+
+    monkeypatch.setattr(upstream_module, "_execute_once", always_down)
+    with pytest.raises(UpstreamError):
+        execute_tool(get_tool, {}, local_options())
+    assert calls == ["GET", "GET"]
+
+
+def test_slow_drip_response_body_is_cut_off_by_the_timeout(monkeypatch):
+    # A server that sends a few bytes every few seconds never trips the
+    # per-read socket timeout; the whole body must still arrive in time.
+    from mcpforge import upstream as upstream_module
+    from mcpforge.upstream import _read_limited
+
+    clock = {"now": 0.0}
+    monkeypatch.setattr(upstream_module.time, "monotonic", lambda: clock["now"])
+
+    class Drip:
+        headers: dict = {}
+
+        def read1(self, size):
+            clock["now"] += 4.0
+            return b"x"
+
+    with pytest.raises(UpstreamError, match="did not arrive within 30s"):
+        _read_limited(Drip(), 10_000, 30)
+
+    class Quick:
+        headers: dict = {}
+
+        def __init__(self):
+            self.parts = [b"ab", b"cd", b""]
+
+        def read1(self, size):
+            return self.parts.pop(0)
+
+    assert _read_limited(Quick(), 10_000, 30) == (b"abcd", False)
+    assert _read_limited(Quick(), 3, 30) == (b"abc", True)

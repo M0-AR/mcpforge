@@ -21,6 +21,7 @@ from .upstream import AuthConfig, CallerOptions, validate_upstream_url
 
 LEVEL_ORDER = ("PASS", "WARN", "FAIL", "INFO", "SKIP")
 TOOL_NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
+LARGE_INPUT_SCHEMA_BYTES = 64 * 1024
 CATCH_ALL_NAMES = {"api_request", "request", "call_api", "generic_request", "execute_request"}
 INJECTION_PATTERNS = [
     re.compile(pattern, re.I)
@@ -208,6 +209,20 @@ def run_static(
             "TOOL_BLOAT",
             f"{len(catalog.tools)} tools may overwhelm model context; "
             "use --include/--tag/--methods/--max-tools to focus the surface.",
+        )
+    large_inputs = [
+        tool.name
+        for tool in catalog.tools
+        if len(json.dumps(tool.input_schema, ensure_ascii=False, separators=(",", ":")))
+        > LARGE_INPUT_SCHEMA_BYTES
+    ]
+    if large_inputs:
+        add(
+            "WARN",
+            "LARGE_INPUT_SCHEMA",
+            f"{len(large_inputs)} tools have an inputSchema over {LARGE_INPUT_SCHEMA_BYTES // 1024} KiB, "
+            "which costs a lot of model context: " + _summarize_names(large_inputs)
+            + ". Use --include/--exclude to leave them out if they are not needed.",
         )
     names = [tool.name for tool in catalog.tools]
     duplicates = sorted(name for name, count in Counter(names).items() if count > 1)

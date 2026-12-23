@@ -261,3 +261,82 @@ def test_validate_recursive_self_reference_does_not_hang():
     errors = validate(5, schema, root=root)
     assert any("anyOf" in error for error in errors)
     assert MAX_SCHEMA_DEPTH > 0
+
+
+def test_portable_pattern_removes_needless_escapes_and_drops_uncompilable():
+    from mcpforge.schema import portable_pattern
+
+    # Needless escapes that an ECMA-262 "u" regex (Ajv) rejects are removed.
+    assert portable_pattern(r"[a-zA-Z0-9\-\_\.]+") == r"[a-zA-Z0-9\-_\.]+"
+    assert portable_pattern(r"^[a-zA-Z0-9_\-\:]+$") == r"^[a-zA-Z0-9_\-:]+$"
+    assert portable_pattern(r"arn:[a-z\-]+:s3\/x") == r"arn:[a-z\-]+:s3\/x"
+    assert portable_pattern(r"a\-b\ c") == "a-b c"
+    assert portable_pattern(r"\Aab\Z") == "^ab$"
+    # Meaningful escapes stay.
+    assert portable_pattern(r"^\d{3}\.\$\[x\]$") == r"^\d{3}\.\$\[x\]$"
+    assert portable_pattern(r"[^\]]") == r"[^\]]"
+    # A pattern Python cannot compile (Java's \p{Print}) is dropped, and the
+    # converted schema then has no pattern at all.
+    assert portable_pattern(r"\p{Print}+") is None
+    assert portable_pattern(5) is None
+    converted = RefCollector({}).convert({"type": "string", "pattern": r"\p{Print}+"})
+    assert converted == {"type": "string"}
+    converted = RefCollector({}).convert(
+        {"type": "object", "patternProperties": {r"^x\-": {"type": "string"}}, "properties": {"a": {"pattern": r"a\_b"}}}
+    )
+    assert list(converted["patternProperties"]) == ["^x-"]
+    assert converted["properties"]["a"]["pattern"] == "a_b"
+    # Unchanged meaning: the portable form matches exactly what the original did.
+    import re
+
+    for original in [r"[a-zA-Z0-9\-\_\.]+", r"^[A-Za-z0-9\+\:\/\=\?\#-_]+$", r"a\-b\ c"]:
+        portable = portable_pattern(original)
+        for sample in ["a-b c", "abc_1.-", "x:y/z=?#", "-", "a_b", "ab"]:
+            assert bool(re.search(original, sample)) == bool(re.search(portable, sample))
+
+
+def test_non_json_schema_type_names_are_mapped_or_dropped():
+    # GitLab uses "text", Jikan "float"; left as they are, they make the whole
+    # tool schema invalid for clients and reject every value here.
+    convert = RefCollector({}).convert
+    assert convert({"type": "text"}) == {"type": "string"}
+    assert convert({"type": ["float", "null"]}) == {"type": ["number", "null"]}
+    assert convert({"type": "int"}) == {"type": "integer"}
+    assert convert({"type": "file"}) == {"type": "string"}
+    assert convert({"type": "weird", "minLength": 1}) == {"minLength": 1}
+    assert convert({"type": ["weird", "null"]}) == {}
+    assert validate("hello", convert({"type": "text"})) == []
+    assert validate(1.5, convert({"type": ["float", "null"]})) == []
+
+
+def test_multiple_of_uses_exact_decimal_arithmetic():
+    # Frankfurter rates are declared multipleOf 0.00001; in binary floats
+    # 152.3 / 0.00001 is 15229999.999999998, which is not whole.
+    schema = {"type": "number", "multipleOf": 0.00001}
+    assert validate(152.3, schema) == []
+    assert validate(16255.83, schema) == []
+    assert validate(0.3, {"multipleOf": 0.1}) == []
+    assert validate(152.300001, schema) != []
+    assert validate(7, {"multipleOf": 2}) != []
+    assert validate(10, {"multipleOf": 2.5}) == []
+    assert validate(1e300, schema) == []
+
+
+def test_one_of_becomes_any_of_so_overlapping_branches_are_accepted():
+    # PotterDB: id is oneOf uuid / slug. format only annotates, so every slug
+    # matches both branches and a strict oneOf rejects all of them.
+    convert = RefCollector({}).convert
+    converted = convert(
+        {"oneOf": [{"type": "string", "format": "uuid"}, {"type": "string", "pattern": "^[a-z-]+$"}]}
+    )
+    assert "oneOf" not in converted
+    assert validate("harry-potter", converted) == []
+    assert validate(7, converted) != []
+    both = convert({"anyOf": [{"type": "string"}], "oneOf": [{"minLength": 2}], "allOf": [{"maxLength": 5}]})
+    assert both["anyOf"] == [{"type": "string"}]
+    assert {"anyOf": [{"minLength": 2}]} in both["allOf"] and {"maxLength": 5} in both["allOf"]
+    assert validate("a", both) != [] and validate("abc", both) == [] and validate("abcdef", both) != []
+    nullable = convert({"type": "object", "nullable": True, "oneOf": [{"type": "object", "required": ["a"]}]})
+    assert validate(None, nullable) == []
+    assert validate({"a": 1}, nullable) == []
+    assert validate({"b": 1}, nullable) != []

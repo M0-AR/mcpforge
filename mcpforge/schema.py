@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import decimal
 import math
 import re
 from typing import Any
@@ -52,6 +53,16 @@ SCHEMA_KEYS = (
 )
 
 VALID_TYPES = {"object", "array", "string", "integer", "number", "boolean", "null"}
+# Type names some specs use that are not JSON Schema types.
+_TYPE_ALIASES = {
+    "file": "string",
+    "text": "string",
+    "float": "number",
+    "double": "number",
+    "int": "integer",
+    "long": "integer",
+    "bool": "boolean",
+}
 MAX_SCHEMA_DEPTH = 80
 _UNSAFE_TEXT = re.compile(
     r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]"
@@ -64,6 +75,54 @@ def _clean_text(value: str, limit: int = 1000) -> str:
     if len(text) > limit:
         text = text[: max(0, limit - 3)].rstrip() + "..."
     return text
+
+
+_ECMA_SYNTAX = set("^$\\.*+?()[]{}|/")
+
+
+def portable_pattern(pattern) -> str | None:
+    r"""Return the pattern in a form both Python ``re`` and ECMA-262 ``u`` accept.
+
+    Specs often escape characters that need no escape (``\_``, ``\:``,
+    ``\-`` outside a class). Python ignores that, but a JavaScript client that
+    compiles schemas with the ``u`` flag (as Ajv does) rejects the whole
+    schema. Such escapes are removed; they change no meaning. A pattern Python
+    cannot compile at all (for example ``\p{Print}``) is dropped, since it
+    could not be checked here either.
+    """
+    if not isinstance(pattern, str):
+        return None
+    out: list[str] = []
+    in_class = False
+    index = 0
+    while index < len(pattern):
+        char = pattern[index]
+        if char == "\\" and index + 1 < len(pattern):
+            nxt = pattern[index + 1]
+            if not in_class and nxt in "AZ":
+                out.append("^" if nxt == "A" else "$")
+                index += 2
+                continue
+            keep = (
+                (nxt.isascii() and nxt.isalnum())
+                or nxt in _ECMA_SYNTAX
+                or (in_class and nxt == "-")
+            )
+            out.append(char + nxt if keep else nxt)
+            index += 2
+            continue
+        if char == "[" and not in_class:
+            in_class = True
+        elif char == "]" and in_class:
+            in_class = False
+        out.append(char)
+        index += 1
+    result = "".join(out)
+    try:
+        re.compile(result)
+    except (re.error, RecursionError, OverflowError):
+        return None
+    return result
 
 
 def _safe_key(ref: str) -> str:
@@ -140,13 +199,28 @@ class RefCollector:
                 continue
             value = node[key]
             if key == "type":
-                if isinstance(value, str):
-                    out["type"] = "string" if value == "file" else value
-                elif isinstance(value, list):
-                    out["type"] = ["string" if item == "file" else item for item in value]
-            elif key in ("properties", "patternProperties", "dependentSchemas"):
+                names = [value] if isinstance(value, str) else value if isinstance(value, list) else []
+                types: list[str] = []
+                for item in names:
+                    mapped = _TYPE_ALIASES.get(item, item) if isinstance(item, str) else None
+                    if mapped not in VALID_TYPES:
+                        # An unknown type name would make the whole schema
+                        # invalid for clients; leave the type unconstrained.
+                        types = []
+                        break
+                    if mapped not in types:
+                        types.append(mapped)
+                if types:
+                    out["type"] = types[0] if isinstance(value, str) else types
+            elif key in ("properties", "dependentSchemas"):
                 if isinstance(value, dict):
                     out[key] = {name: self.convert(sub) for name, sub in value.items()}
+            elif key == "patternProperties":
+                if isinstance(value, dict):
+                    out[key] = {
+                        portable_pattern(name) or name: self.convert(sub)
+                        for name, sub in value.items()
+                    }
             elif key == "additionalProperties":
                 out[key] = self.convert(value) if isinstance(value, (dict, bool)) else True
             elif key in ("items", "contains", "not", "if", "then", "else", "propertyNames"):
@@ -157,9 +231,20 @@ class RefCollector:
                 elif key == "items" and isinstance(value, list):
                     out["prefixItems"] = [self.convert(sub) for sub in value]
                     out["items"] = False
-            elif key in ("prefixItems", "allOf", "anyOf", "oneOf"):
+            elif key in ("prefixItems", "allOf", "anyOf"):
                 if isinstance(value, list):
-                    out[key] = [self.convert(sub) for sub in value]
+                    out[key] = [self.convert(sub) for sub in value] + out.get(key, [])
+            elif key == "oneOf":
+                # OpenAPI authors write oneOf for "one of these shapes", but
+                # JSON Schema ignores format and allows extra properties, so
+                # values often match two branches ("uuid" or "slug": any slug
+                # is also a string). Check "at least one" instead.
+                if isinstance(value, list):
+                    branches = [self.convert(sub) for sub in value]
+                    if isinstance(node.get("anyOf"), list):
+                        out.setdefault("allOf", []).append({"anyOf": branches})
+                    else:
+                        out["anyOf"] = branches
             elif key == "required":
                 if isinstance(value, list):
                     names = [name for name in value if isinstance(name, str)]
@@ -182,7 +267,11 @@ class RefCollector:
             elif key in ("title", "description"):
                 if isinstance(value, str):
                     out[key] = _clean_text(value)
-            elif key in ("format", "pattern", "dependentRequired"):
+            elif key == "pattern":
+                portable = portable_pattern(value)
+                if portable is not None:
+                    out[key] = portable
+            elif key in ("format", "dependentRequired"):
                 out[key] = copy.deepcopy(value)
             elif key in (
                 "multipleOf",
@@ -215,7 +304,7 @@ def _make_nullable(schema):
     if not schema:
         return schema
     out = copy.deepcopy(schema)
-    if "$ref" in out or "allOf" in out or "not" in out or "if" in out:
+    if any(key in out for key in ("$ref", "allOf", "anyOf", "oneOf", "not", "if")):
         return {"anyOf": [schema, {"type": "null"}]}
     type_value = out.get("type")
     if isinstance(type_value, str):
@@ -609,6 +698,18 @@ def _validate_number(instance, schema: dict, path: str, errors: list[str]) -> No
             errors.append(f"{path}: must be < {excl_max}")
     multiple = schema.get("multipleOf")
     if isinstance(multiple, (int, float)) and not isinstance(multiple, bool) and multiple > 0:
-        quotient = instance / multiple
-        if abs(quotient - round(quotient)) > 1e-9:
+        if not _is_multiple(instance, multiple):
             errors.append(f"{path}: must be a multiple of {multiple}")
+
+
+def _is_multiple(value, multiple) -> bool:
+    """Exact decimal check: in binary floats 152.3 / 0.00001 is not whole,
+    though 152.3 is a multiple of 0.00001 as written in JSON."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return False
+    try:
+        remainder = decimal.Decimal(repr(value)) % decimal.Decimal(repr(multiple))
+    except (decimal.InvalidOperation, ValueError):
+        quotient = value / multiple
+        return abs(quotient - round(quotient)) <= 1e-9
+    return remainder == 0

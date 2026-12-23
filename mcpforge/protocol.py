@@ -99,7 +99,11 @@ class McpServerCore:
         audit: AuditLog | None = None,
         list_ttl_ms: int = 300000,
         list_page_size: int = 50,
+        output_schema_mode: str = "strict",
     ):
+        if output_schema_mode not in ("strict", "warn"):
+            raise ValueError(f"unknown output_schema_mode: {output_schema_mode!r}")
+        self.output_schema_mode = output_schema_mode
         self.catalog = catalog
         self.caller = caller
         self.audit = audit or AuditLog(None)
@@ -210,7 +214,8 @@ class McpServerCore:
             return (
                 self._tool_error(
                     f"Upstream response exceeded the configured limit and was truncated at "
-                    f"{len(response.body)} bytes.{preview}"
+                    f"{len(response.body)} bytes. Narrow the request (filters, paging) or raise "
+                    f"the server's --max-response-bytes.{preview}"
                 ),
                 False,
                 "upstream_truncated",
@@ -229,6 +234,25 @@ class McpServerCore:
                     binding.output_schema,
                     root=binding.output_schema,
                 )
+                if errors and self.output_schema_mode == "warn":
+                    detail = "\n".join(f"- {item}" for item in errors[:10])
+                    try:
+                        pretty = json.dumps(response.json_value, ensure_ascii=False, indent=2)
+                    except (TypeError, ValueError):
+                        pretty = response.text
+                    warning = (
+                        "[mcpforge warning: this response does not match the API's own response "
+                        f"schema; it is passed on unchecked]\n{detail}\n\n"
+                    )
+                    return (
+                        self._tool_success(
+                            warning + _truncate(pretty, MAX_PRETTY_JSON),
+                            response.json_value,
+                            has_structured=True,
+                        ),
+                        True,
+                        None,
+                    )
                 if errors:
                     detail = "\n".join(f"- {item}" for item in errors[:10])
                     try:

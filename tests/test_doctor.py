@@ -551,3 +551,29 @@ def test_run_live_invalid_url_unreachable_and_bad_server_responses():
         assert any(f.code == "LIVE_TOOLS_LIST" and f.level == "FAIL" for f in findings)
         assert any(f.code == "LIVE_UNKNOWN_TOOL" and f.level == "FAIL" for f in findings)
         assert any(f.code == "LIVE_PING" and f.level == "PASS" for f in findings)
+
+
+def test_run_static_warns_about_large_input_schemas():
+    big_body = {
+        "type": "object",
+        "properties": {f"field_{i}": {"type": "string", "description": "x" * 400} for i in range(200)},
+    }
+    spec = {
+        "openapi": "3.0.3",
+        "info": {"title": "Big", "version": "1"},
+        "servers": [{"url": "https://api.example.com"}],
+        "paths": {
+            "/envelopes": {
+                "post": {
+                    "operationId": "createEnvelope",
+                    "requestBody": {"content": {"application/json": {"schema": big_body}}},
+                    "responses": {"200": {"description": "ok"}},
+                }
+            },
+            "/ping": {"get": {"operationId": "ping", "responses": {"200": {"description": "ok"}}}},
+        },
+    }
+    findings = run_static(build_catalog(spec, "https://api.example.com"))
+    large = [f for f in findings if f.code == "LARGE_INPUT_SCHEMA"]
+    assert len(large) == 1 and large[0].level == "WARN"
+    assert "create_envelope" in large[0].message and "ping" not in large[0].message

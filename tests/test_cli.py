@@ -518,6 +518,20 @@ def test_cmd_serve_http_validation_errors(example_spec_path, monkeypatch, capsys
     )
 
 
+def test_tools_resolves_relative_server_url_against_spec_url(monkeypatch, capsys):
+    document = {
+        "openapi": "3.0.3",
+        "info": {"title": "Pets", "version": "1"},
+        "servers": [{"url": "/api/v3"}],
+        "paths": {"/pets": {"get": {"responses": {"200": {"description": "ok"}}}}},
+    }
+    seen = []
+    monkeypatch.setattr(cli, "load_spec", lambda source, max_bytes: seen.append(source) or document)
+    assert cli.main(["tools", "https://pets.example.com/api/v3/openapi.json", "--json"]) == 0
+    assert seen == ["https://pets.example.com/api/v3/openapi.json"]
+    assert json.loads(capsys.readouterr().out)["base_url"] == "https://pets.example.com/api/v3"
+
+
 def test_tools_command(example_spec_path, capsys):
     assert cli.main(["tools", example_spec_path]) == 0
     output = capsys.readouterr().out
@@ -944,3 +958,32 @@ def test_main_errors_and_version(example_spec_path, capsys):
         cli.main(["serve", example_spec_path, "--max-tools", "0"])
     assert excinfo.value.code == 2
     capsys.readouterr()
+
+
+def test_output_schema_warn_mode_hides_schemas_and_round_trips(monkeypatch, capsys):
+    document = {
+        "openapi": "3.0.3",
+        "info": {"title": "Drift", "version": "1"},
+        "servers": [{"url": "https://api.example.com"}],
+        "paths": {
+            "/item": {
+                "get": {
+                    "operationId": "getItem",
+                    "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {"type": "object"}}}}},
+                }
+            }
+        },
+    }
+    monkeypatch.setattr(cli, "load_spec", lambda source, max_bytes: document)
+    assert cli.main(["tools", "spec.json", "--json"]) == 0
+    strict = json.loads(capsys.readouterr().out)
+    assert "outputSchema" in strict["tools"][0]
+    assert cli.main(["tools", "spec.json", "--json", "--output-schema", "warn"]) == 0
+    warn = json.loads(capsys.readouterr().out)
+    assert "outputSchema" not in warn["tools"][0]
+    args = parse("serve", "spec.json", "--output-schema", "warn")
+    _, core, _ = cli._build_runtime(args)
+    assert core.output_schema_mode == "warn"
+    assert parse("serve", "spec.json").output_schema == "strict"
+    emit_args = parse("emit", "https://example.com/openapi.json", "-o", "out.py", "--output-schema", "warn")
+    assert cli._emit_argv(emit_args)[-2:] == ["--output-schema", "warn"]

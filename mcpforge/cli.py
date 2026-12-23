@@ -93,6 +93,14 @@ def _add_common(parser: argparse.ArgumentParser, spec_help: str = "OpenAPI/Swagg
     parser.add_argument("--audit-log", metavar="FILE", help="Append a tamper-evident JSONL audit log of tools/call events")
     parser.add_argument("--audit-hmac-env", metavar="ENV", help="Environment variable holding an HMAC key for the audit log")
     parser.add_argument("--list-ttl-ms", type=_nonnegative_int, default=300000, metavar="MS", help="tools/list and discover cache TTL in milliseconds (default 300000)")
+    parser.add_argument(
+        "--output-schema",
+        choices=("strict", "warn"),
+        default="strict",
+        help="strict (default): a response that breaks the spec's response schema is a tool error. "
+        "warn: for specs that disagree with their own API; outputSchema is not advertised and such "
+        "responses are returned with a warning",
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -236,8 +244,8 @@ def _parse_methods(value: str | None) -> list[str] | None:
 
 def _load_catalog(args) -> ToolCatalog:
     raw = load_spec(args.spec, max_bytes=args.max_spec_bytes)
-    spec, base_url = normalize_spec(raw, args.base_url)
-    return build_catalog(
+    spec, base_url = normalize_spec(raw, args.base_url, source=args.spec)
+    catalog = build_catalog(
         spec,
         base_url,
         name=args.name,
@@ -248,6 +256,12 @@ def _load_catalog(args) -> ToolCatalog:
         tags=args.tag,
         max_tools=args.max_tools,
     )
+    if getattr(args, "output_schema", "strict") == "warn":
+        # A schema the server will not enforce must not be advertised: MCP
+        # clients reject structured content that breaks an advertised schema.
+        for tool in catalog.tools:
+            tool.advertise_output_schema = False
+    return catalog
 
 
 def _print_warnings(catalog: ToolCatalog) -> None:
@@ -365,6 +379,7 @@ def _build_runtime(args) -> tuple[ToolCatalog, McpServerCore, list[str]]:
         caller,
         audit=audit,
         list_ttl_ms=args.list_ttl_ms,
+        output_schema_mode=args.output_schema,
     )
     return catalog, core, list(catalog.warnings)
 
@@ -590,6 +605,8 @@ def _emit_argv(args) -> list[str]:
         argv += ["--audit-hmac-env", args.audit_hmac_env]
     if args.list_ttl_ms != 300000:
         argv += ["--list-ttl-ms", str(args.list_ttl_ms)]
+    if args.output_schema != "strict":
+        argv += ["--output-schema", args.output_schema]
     return argv
 
 

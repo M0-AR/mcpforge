@@ -386,3 +386,49 @@ def test_base_url_stripping_and_catalog_empty():
     assert catalog.base_url == "https://api.example.com/v1"
     catalog = build_catalog(minimal_spec(), "")
     assert catalog.base_url == ""
+
+
+def test_empty_or_invalid_parameter_names_are_skipped_with_warning():
+    # Notion's spec declares a header parameter with an empty name; it can never
+    # be sent, so it must not become an argument.
+    spec = minimal_spec(
+        {
+            "/pages/{id}": {
+                "get": {
+                    "operationId": "getPage",
+                    "parameters": [
+                        {"name": "id", "in": "path", "required": True, "schema": {"type": "string"}},
+                        {"name": "Notion-Version", "in": "header", "schema": {"type": "string"}},
+                        {"name": "", "in": "header", "schema": {"type": "string"}},
+                        {"name": "bad header", "in": "header", "schema": {"type": "string"}},
+                        {"name": "  ", "in": "query", "schema": {"type": "string"}},
+                    ],
+                    "responses": {"200": {"description": "ok"}},
+                }
+            }
+        }
+    )
+    catalog = build_catalog(spec, "https://api.example.com")
+    tool = catalog.get("get_page")
+    assert sorted(tool.input_schema["properties"]) == ["Notion-Version", "id"]
+    assert [p.name for p in tool.params] == ["id", "Notion-Version"]
+    assert sum("empty or invalid name" in w for w in catalog.warnings) == 3
+
+
+def test_large_output_schema_is_enforced_but_not_advertised():
+    big = {
+        "type": "object",
+        "properties": {f"field_{i}": {"type": "string", "description": "x" * 400} for i in range(200)},
+    }
+    spec = minimal_spec(
+        {
+            "/big": {"get": {"operationId": "big", "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": big}}}}}},
+            "/small": {"get": {"operationId": "small", "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {"type": "object"}}}}}}},
+        }
+    )
+    catalog = build_catalog(spec, "https://api.example.com")
+    big_tool, small_tool = catalog.get("big"), catalog.get("small")
+    assert big_tool.output_schema is not None and big_tool.advertise_output_schema is False
+    assert "outputSchema" not in big_tool.to_mcp()
+    assert small_tool.to_mcp()["outputSchema"] == {"type": "object"}
+    assert any(w.startswith("1 tools have an outputSchema over 64 KiB") and w.endswith(": big") for w in catalog.warnings)

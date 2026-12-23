@@ -7,7 +7,7 @@
 For platform and backend engineers, security reviewers, and anyone learning how a REST API becomes a set of safe, auditable MCP tools.
 
 [![Live demo](https://img.shields.io/badge/live%20demo-try%20it%20now-c8f169?style=flat-square)](https://m0-ar.github.io/mcpforge/)
-[![Checks](https://img.shields.io/badge/checks-226%20passed%20%C2%B7%2093%25%20branches-13b89a?style=flat-square)](https://github.com/M0-AR/mcpforge/actions)
+[![Checks](https://img.shields.io/badge/checks-252%20passed%20%C2%B7%2093%25%20branches-13b89a?style=flat-square)](https://github.com/M0-AR/mcpforge/actions)
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
 [![Code licence](https://img.shields.io/badge/code%20licence-MIT-c8f169?style=flat-square)](LICENSE)
 [![Data licence](https://img.shields.io/badge/data%20licence-CC--BY--4.0-13b89a?style=flat-square)](LICENSE-DATA.md)
@@ -23,7 +23,7 @@ For platform and backend engineers, security reviewers, and anyone learning how 
 
 **What this does.** `mcpforge` reads an OpenAPI or Swagger spec and serves a working MCP server. Every API operation becomes one predictable tool. Arguments are validated before any upstream request; JSON responses are checked against declared output schemas; upstream access is HTTPS-first with private-address blocking, redirect revalidation, timeouts, and size caps; credentials are scoped to matching security requirements; and every tool call can be written to a hash-chained audit log. It runs over stdio or Streamable HTTP with no required third-party runtime dependencies.
 
-**Why it is credible.** The repository ships the real engine, not a slide deck. The Python suite has **226 passing tests** (3 optional live-corpus tests skipped) with **93% branch coverage** and a 90% gate. The live browser showcase runs the real Python package in your browser through Pyodide; only the upstream API is an in-memory simulation built from repository fixtures. The static site verifier checks links, anchors, metadata, media contracts, and required assets.
+**Why it is credible.** The repository ships the real engine, not a slide deck. The Python suite has **252 passing tests** (3 optional live-corpus tests skipped) with **93% branch coverage** and a 90% gate. The live browser showcase runs the real Python package in your browser through Pyodide; only the upstream API is an in-memory simulation built from repository fixtures. The static site verifier checks links, anchors, metadata, media contracts, and required assets.
 
 **Who it is for.** Platform and backend teams exposing existing services to MCP clients; security reviewers who want scoped credentials, safer upstream calls, and review checks; maintainers who want a transparent, dependency-free implementation; and learners who want to understand the whole path from HTTP API to protocol call.
 
@@ -87,13 +87,13 @@ All captures come from the running product. The full English and Arabic gallerie
 
 ## Features
 
-- **OpenAPI 3.x and Swagger 2.0 input.** JSON or YAML from a local file or URL. Local JSON Pointer `$ref` values are resolved and validated at load time.
+- **OpenAPI 3.x and Swagger 2.0 input.** JSON or YAML from a local file or URL. `$ref` values are resolved and validated at load time, including specs split over several files (`$ref: ./paths/users.yaml`), which are bundled into one document.
 - **One strict tool per operation.** Never a catch-all request tool. Names are sanitized, stable, unique, and capped at 64 characters; each tool gets a title, description, and annotations derived from the operation.
 - **Strict input schemas.** Every root schema is an object with `additionalProperties: false`; required fields, patterns, bounds, and nested objects are checked before any upstream call.
-- **Validated structured output.** JSON success responses declare `outputSchema`, are validated against it, and return `structuredContent`. A mismatch becomes a clear tool error.
+- **Validated structured output.** JSON success responses declare `outputSchema`, are validated against it, and return `structuredContent`. A mismatch becomes a clear tool error. For a spec that disagrees with its own API, `--output-schema warn` returns such responses with a warning instead (and then does not advertise `outputSchema`). An `outputSchema` over 64 KiB is still enforced but left out of `tools/list`, and gzip or deflate response bodies are decoded within the response cap. A spec's `oneOf` is checked as "matches at least one branch" (`anyOf`), because OpenAPI branches often overlap (a slug is also a string next to a `format: uuid` branch).
 - **Two transports.** Newline-delimited JSON-RPC over stdio for local clients, and stateless Streamable HTTP (`POST /mcp`, JSON responses, no session IDs) for network access. The HTTP server binds to loopback by default, requires a bearer token for non-loopback binds, checks browser origins, and supports optional TLS.
 - **MCP message protocol.** Implements `2026-07-28` message behavior — `server/discover`, `tools/list`, `tools/call`, `ping`, discovery metadata, and cache hints — and remains compatible with four earlier versions (`2025-11-25`, `2025-06-18`, `2025-03-26`, `2024-11-05`, including `initialize`).
-- **Safer upstream access.** HTTPS by default; private, loopback, and other non-global addresses blocked after DNS resolution; repeatable host allowlists; redirects off by default and limited to 3 revalidated hops; credentials stripped on cross-origin redirects; 30-second default timeout; 512 KiB default response cap; client-managed headers rejected.
+- **Safer upstream access.** HTTPS by default; private, loopback, and other non-global addresses blocked after DNS resolution; repeatable host allowlists; redirects off by default and limited to 3 revalidated hops; credentials stripped on cross-origin redirects; 30-second default timeout (for the whole response body too, so a server that trickles bytes cannot hold a call); 512 KiB default response cap; one retry after a dropped connection, for GET/HEAD/OPTIONS only; client-managed headers rejected.
 - **Scoped credentials.** Read an upstream credential from an environment variable with `--auth-env` and inject it as a header, query parameter, or cookie only for operations whose OpenAPI security requirements match. Operations with `security: []` never receive it.
 - **Review Doctor.** `mcpforge doctor` checks spec loading, tool quality, schema strictness, base-URL policy, auth configuration, output schemas, prompt-injection heuristics, and oversized-tool warnings. With `--url` it can probe a live endpoint for auth rejection, discovery, `tools/list`, unknown-tool errors, and `ping`.
 - **Tamper-evident audit log.** Each `tools/call` appends one JSON line with sequence, timestamp, tool, result, duration, argument digest, previous hash, algorithm, and entry hash. Plain SHA-256 is available for local evidence; adding `--audit-hmac-env` switches entries to HMAC-SHA256. `mcpforge audit-verify` checks entries and links offline.
@@ -221,7 +221,7 @@ You have now loaded a spec, generated a catalog, run static review checks, spoke
 
 | Stage | What happens | Where it lives |
 | --- | --- | --- |
-| 1. Load | Read JSON or YAML from a path or URL, enforce size limits, normalize Swagger 2.0 to OpenAPI 3, resolve local `$ref` pointers, and validate structure. | `mcpforge/spec.py` |
+| 1. Load | Read JSON or YAML from a path or URL, bundle split-file `$ref`s, enforce size limits, normalize Swagger 2.0 to OpenAPI 3, resolve `$ref` pointers, and validate structure. | `mcpforge/spec.py` |
 | 2. Select | Apply include/exclude regexes, HTTP method filters, tag filters, and maximum-tool limits deterministically. | `mcpforge/spec.py`, `mcpforge/tools.py` |
 | 3. Forge | Turn each operation into one tool with a sanitized name, description, annotations, strict input schema, and optional output schema. | `mcpforge/tools.py`, `mcpforge/schema.py` |
 | 4. Serve | Speak MCP JSON-RPC over stdio or stateless Streamable HTTP; answer `server/discover`, `tools/list`, `tools/call`, `ping`, and legacy `initialize`. | `mcpforge/protocol.py`, `stdio_server.py`, `http_server.py` |
@@ -263,7 +263,7 @@ python -m pytest -q --cov=mcpforge --cov-branch --cov-report=term-missing
 python scripts/verify_site.py
 ```
 
-The default suite currently reports **226 passed, 3 skipped** (the three skips are the opt-in live spec-corpus tier, enabled with `MCPFORGE_SPEC_CORPUS`) and **93% branch coverage** against a 90% gate. `tests/test_site.py` also verifies social-card dimensions, GIF/video contracts, English and Arabic screenshots, showcase section order, and localization assets.
+The default suite currently reports **252 passed, 3 skipped** (the three skips are the opt-in live spec-corpus tier, enabled with `MCPFORGE_SPEC_CORPUS`) and **93% branch coverage** against a 90% gate. `tests/test_site.py` also verifies social-card dimensions, GIF/video contracts, English and Arabic screenshots, showcase section order, and localization assets.
 
 ### Rebuild generated showcase data and media
 
@@ -358,7 +358,7 @@ Before publishing a release, update the version in `pyproject.toml` and `CHANGEL
 - **MCP transport headers are incomplete.** Message-level `2026-07-28` behavior is implemented, but Streamable HTTP does not yet enforce `MCP-Protocol-Version`, `Mcp-Method`, or `Mcp-Name`, and does not return `-32020 HeaderMismatch`. The project makes no claim of strict `2026-07-28` HTTP transport compliance.
 - **Audit evidence has boundaries.** A plain hash chain detects edits and removed existing entries, not truncation from the end or a complete rewrite by someone who controls the file. HMAC-SHA256 strengthens evidence only when the key is stored outside the log.
 - **Doctor is a review aid, not a proof.** Heuristics can flag likely prompt-injection text and configuration problems, but they cannot prove an API or its descriptions are safe. Live checks only exercise the endpoints and cases they are given.
-- **External `$ref` values are not fetched.** Local JSON Pointer references are resolved; bundle external references into one document first.
+- **External `$ref` files come only from the spec's own place.** For a URL spec they must be on the same origin; for a file spec, inside the spec's folder. References to other hosts are refused; bundle those into one document first.
 - **YAML needs the optional extra.** JSON works on the standard library alone; YAML parsing requires `PyYAML` (`mcpforge[yaml]`). Live spec-corpus tests are optional and skipped by default.
 - **Security escape hatches weaken defaults.** `--allow-http`, `--allow-private-hosts`, `--allow-insecure-bind`, and permissive origins are for local development and should not be used on untrusted networks.
 - **Showcase media and WebGL.** The showcase video and demo screenshots are real captures, not mockups. Software rendering can be slower; the 3D scene has a text fallback when WebGL is unavailable. The site needs network access for the CDN-loaded Python runtime.
@@ -367,7 +367,6 @@ Before publishing a release, update the version in `pyproject.toml` and `CHANGEL
 ## Roadmap
 
 - [ ] Enforce `MCP-Protocol-Version`, `Mcp-Method`, and `Mcp-Name` headers and return `-32020 HeaderMismatch` in Streamable HTTP mode.
-- [ ] Publish a bundled-reference helper for specs that use external `$ref` files.
 - [ ] Add more worked OpenAPI examples and a security-review cookbook.
 - [ ] Expand audit destinations while keeping the local hash-chain verifier as the reference implementation.
 - [ ] Keep the browser showcase in sync with every protocol and review-rule change.
