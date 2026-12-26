@@ -275,9 +275,19 @@ def test_portable_pattern_removes_needless_escapes_and_drops_uncompilable():
     # Meaningful escapes stay.
     assert portable_pattern(r"^\d{3}\.\$\[x\]$") == r"^\d{3}\.\$\[x\]$"
     assert portable_pattern(r"[^\]]") == r"[^\]]"
+    # Literal brackets outside a class are escaped; quantifiers are kept.
+    assert portable_pattern(r"^(?:[a-z{]|{org_id}|x{2}|y{1,}|z{1,3})*$") == r"^(?:[a-z{]|\{org_id\}|x{2}|y{1,}|z{1,3})*$"
+    assert portable_pattern("a]") == r"a\]"
     # A pattern Python cannot compile (Java's \p{Print}) is dropped, and the
     # converted schema then has no pattern at all.
     assert portable_pattern(r"\p{Print}+") is None
+    # Python-only groups: one of these made a client reject PeeringDB's whole tool list.
+    assert portable_pattern(r"(?i)^([0-9a-f]{2}[-:]){5}[0-9a-f]{2}$") is None
+    # Named groups are spelled differently in the two; the name changes no match.
+    assert portable_pattern(r"^(?P<year>\d{4})-(?<img>\d+)$") == r"^(\d{4})-(\d+)$"
+    assert portable_pattern(r"(?P<a>x)(?P=a)") is None
+    assert portable_pattern(r"(?<a>x)\k<a>") is None
+    assert portable_pattern(r"^(?=a)(?!b)(?<=c)(?<!d)(?:e)[(?i)]\(\?i$") == r"^(?=a)(?!b)(?<=c)(?<!d)(?:e)[(?i)]\(\?i$"
     assert portable_pattern(5) is None
     converted = RefCollector({}).convert({"type": "string", "pattern": r"\p{Print}+"})
     assert converted == {"type": "string"}
@@ -340,3 +350,9 @@ def test_one_of_becomes_any_of_so_overlapping_branches_are_accepted():
     assert validate(None, nullable) == []
     assert validate({"a": 1}, nullable) == []
     assert validate({"b": 1}, nullable) != []
+
+
+def test_an_empty_choice_list_is_ignored():
+    # Bluesky: "oneOf": [] is not valid JSON Schema and would refuse every value.
+    node = {"type": "object", "oneOf": [], "allOf": [], "anyOf": []}
+    assert RefCollector({}).convert(node) == {"type": "object"}

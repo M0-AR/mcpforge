@@ -151,6 +151,15 @@ class _Handler(BaseHTTPRequestHandler):
         if path == "/redirect-nolocation":
             self._send(302, b"", "")
             return
+        if path == "/gzip-only":
+            # Like rata.digitraffic.fi: 406 unless the client accepts gzip.
+            if "gzip" not in self.headers.get("Accept-Encoding", ""):
+                self._send(406, b"Use of gzip compression is required", "text/plain")
+                return
+            import gzip
+
+            self._send(200, gzip.compress(b'{"compressed": true}'), "application/json", {"Content-Encoding": "gzip"})
+            return
         if path == "/badjson":
             self._send(200, b"{not valid", "application/json")
             return

@@ -477,6 +477,9 @@ def _build_headers(
     headers: dict[str, str] = {
         "Accept": "application/json, */*;q=0.5",
         "User-Agent": f"mcpforge/{__version__}",
+        # Some APIs refuse uncompressed responses (HTTP 406); _read_limited
+        # decodes gzip/deflate within the response size limit.
+        "Accept-Encoding": "gzip, deflate",
     }
     if body_content_type:
         headers["Content-Type"] = body_content_type
@@ -540,6 +543,10 @@ def _read_limited(stream, limit: int, timeout: float | None = None) -> tuple[byt
         chunks.append(chunk)
         size += len(chunk)
     data = b"".join(chunks)
+    missing = getattr(stream, "length", None)
+    if size <= limit and missing:
+        # http.client does not report a body that ends early in partial reads.
+        raise http.client.IncompleteRead(data, missing)
     if len(data) > limit:
         data, truncated = data[:limit], True
     else:

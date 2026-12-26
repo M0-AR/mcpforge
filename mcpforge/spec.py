@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import http.client
 import json
 import os
 import re
@@ -9,6 +10,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from . import __version__
 from .errors import SpecError
 
 HTTP_METHODS = ("get", "post", "put", "patch", "delete", "head", "options")
@@ -16,7 +18,9 @@ MAX_SPEC_BYTES = 10 * 1024 * 1024
 
 
 EXTERNAL_KEY = "x-mcpforge-external"
-MAX_EXTERNAL_DOCUMENTS = 500
+WARNINGS_KEY = "x-mcpforge-warnings"
+NOT_FETCHED = "#/x-mcpforge-not-fetched/"  # marks a $ref to another website
+MAX_EXTERNAL_DOCUMENTS = 5000  # the DigitalOcean spec is split over 2301 files
 
 
 def load_spec(source: str, max_bytes: int = MAX_SPEC_BYTES) -> dict:
@@ -36,7 +40,7 @@ def _read_document(source: str, max_bytes: int, budget: list[int]) -> dict:
             source,
             headers={
                 "Accept": "application/json, application/yaml, text/yaml, */*",
-                "User-Agent": "mcpforge",
+                "User-Agent": f"mcpforge/{__version__}",  # some sites block a bare name
             },
         )
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -45,9 +49,16 @@ def _read_document(source: str, max_bytes: int, budget: list[int]) -> dict:
             try:
                 with opener.open(request, timeout=30) as response:
                     raw = response.read(max_bytes + 1)
+                    if len(raw) <= max_bytes and response.length:
+                        raise http.client.IncompleteRead(raw, response.length)
                 break
             except urllib.error.HTTPError as exc:
-                raise SpecError(f"could not load spec from URL: {exc}") from exc
+                # Rate limited (a split spec on GitHub can need hundreds of
+                # fetches): wait as the server asks, at most twice.
+                attempt += 1
+                if exc.code not in (429, 503) or attempt >= 3:
+                    raise SpecError(f"could not load spec from URL: {exc}") from exc
+                time.sleep(_retry_after_seconds(exc.headers.get("Retry-After"), attempt))
             except Exception as exc:
                 # A split spec can need hundreds of fetches; retry a dropped
                 # connection twice before giving up.
@@ -77,10 +88,19 @@ def _read_document(source: str, max_bytes: int, budget: list[int]) -> dict:
     return parse_spec_text(text, source)
 
 
-def _external_target(ref_path: str, base: str, root_source: str) -> str:
+def _retry_after_seconds(value, attempt: int) -> float:
+    """Seconds to wait before a retry: the Retry-After seconds if given
+    (capped at 30), else 2 x attempt."""
+    try:
+        return min(max(float(value), 0.0), 30.0)
+    except (TypeError, ValueError):
+        return 2.0 * attempt
+
+
+def _external_target(ref_path: str, base: str, root_source: str) -> str | None:
     """Where an external $ref points, checked against the root spec's location:
     for a URL spec, only the same origin; for a file spec, only files in the
-    spec's own folder tree."""
+    spec's own folder tree. None means another website, which is never fetched."""
     if _is_http_url(root_source):
         target = urllib.parse.urljoin(base, ref_path)
         root_parts = urllib.parse.urlsplit(root_source)
@@ -89,11 +109,10 @@ def _external_target(ref_path: str, base: str, root_source: str) -> str:
             root_parts.scheme.lower(),
             root_parts.netloc.lower(),
         ):
-            raise SpecError(
-                f"external $ref {ref_path!r} leaves the spec's origin "
-                f"({root_parts.scheme}://{root_parts.netloc}); bundle it into the spec first"
-            )
+            return None
         return urllib.parse.urlunsplit(parts._replace(fragment=""))
+    if _is_http_url(ref_path):
+        return None
     if re.match(r"^[a-z][a-z0-9+.-]*:", ref_path, re.I) or ref_path.startswith(("/", "\\")):
         raise SpecError(
             f"external $ref {ref_path!r} must be a relative file path for a file spec"
@@ -131,10 +150,14 @@ def bundle_external_refs(
             for key, value in node.items():
                 if key == "$ref" and isinstance(ref, str):
                     out[key] = rewrite_ref(ref, base, prefix)
-                elif key in LITERAL_KEYS or (isinstance(key, str) and key.startswith("x-")):
+                elif _is_literal(key, value):
                     # Literal values and vendor extensions are never resolved
                     # (as in check_refs), so a stray ref there is left alone.
                     out[key] = value
+                elif key in REF_MAP_KEYS and isinstance(value, dict):
+                    # Entries of a map are names ("default" response, "value"
+                    # property), never literal keywords.
+                    out[key] = {name: rewrite(item, base, prefix) for name, item in value.items()}
                 else:
                     out[key] = rewrite(value, base, prefix)
             return out
@@ -149,6 +172,8 @@ def bundle_external_refs(
         if not ref_path:
             return ref
         target = _external_target(ref_path, base, source)
+        if target is None:
+            return NOT_FETCHED + (urllib.parse.urljoin(base, ref) if _is_http_url(base) else ref)
         if target == os.path.abspath(source) or target == source:
             return "#" + fragment if fragment else "#"
         if target not in documents:
@@ -171,9 +196,11 @@ def bundle_external_refs(
             if isinstance(ref, str) and not ref.startswith("#"):
                 return True
             return any(
-                has_external(value)
+                any(has_external(item) for item in value.values())
+                if key in REF_MAP_KEYS and isinstance(value, dict)
+                else has_external(value)
                 for key, value in node.items()
-                if key not in LITERAL_KEYS and not (isinstance(key, str) and key.startswith("x-"))
+                if not _is_literal(key, value)
             )
         if isinstance(node, list):
             return any(has_external(value) for value in node)
@@ -196,6 +223,19 @@ def bundle_external_refs(
     return root
 
 
+def _spec_yaml_loader(yaml):
+    """SafeLoader that reads a bare ``=`` as the string "=".
+
+    YAML 1.1 resolves a plain ``=`` to the ``value`` tag, which SafeLoader
+    cannot construct; real specs (Zendesk's) use ``change: =`` in examples."""
+
+    class SpecLoader(yaml.SafeLoader):
+        pass
+
+    SpecLoader.add_constructor("tag:yaml.org,2002:value", SpecLoader.construct_yaml_str)
+    return SpecLoader
+
+
 def parse_spec_text(text: str, source: str = "<spec>") -> dict:
     try:
         data = json.loads(text)
@@ -208,7 +248,7 @@ def parse_spec_text(text: str, source: str = "<spec>") -> dict:
                 "install PyYAML or convert the spec to JSON"
             ) from json_error
         try:
-            data = yaml.safe_load(text)
+            data = yaml.load(text, Loader=_spec_yaml_loader(yaml))
         except Exception as exc:
             raise SpecError(f"{source} is neither valid JSON nor valid YAML: {exc}") from exc
     if not isinstance(data, dict):
@@ -267,6 +307,15 @@ def normalize_spec(
         raise SpecError("spec must declare 'openapi: 3.x' or 'swagger: \"2.0\"'")
     if not isinstance(spec.get("paths", {}), dict):
         raise SpecError("'paths' must be an object")
+    dangling = _relax_dangling_refs(spec)
+    if dangling:
+        spec[WARNINGS_KEY] = [
+            f"$ref {ref[len(NOT_FETCHED):]!r} is on another website and was not fetched; "
+            "that part of the spec is ignored. Bundle it into the spec to use it."
+            if ref.startswith(NOT_FETCHED)
+            else f"$ref {ref!r} points at nothing in the spec; that schema accepts any value."
+            for ref in dangling
+        ]
     check_refs(spec)
     resolved_base = resolve_base_url(spec, base_url, source=_document_location(document, source))
     return spec, resolved_base
@@ -361,6 +410,46 @@ LITERAL_KEYS = {
 }
 
 
+def _is_literal(key, value) -> bool:
+    """A key whose value is data, not schema: never searched for $refs
+    (the same rule as check_refs)."""
+    if key in LITERAL_KEYS or (isinstance(key, str) and key.startswith("x-")):
+        return True
+    return key == "examples" and isinstance(value, list)
+
+
+def _relax_dangling_refs(spec: dict) -> list[str]:
+    """Replace each local ``$ref`` whose target does not exist with an
+    accept-anything schema, so one typo does not reject the whole spec.
+    Returns the dangling refs, sorted."""
+    dangling: set[str] = set()
+
+    def fix(node):
+        if isinstance(node, dict):
+            ref = node.get("$ref")
+            if isinstance(ref, str) and ref.startswith("#/"):
+                try:
+                    resolve_pointer(spec, ref)
+                except SpecError:
+                    dangling.add(ref)
+                    return {}
+            for key, value in list(node.items()):
+                if _is_literal(key, value):
+                    continue
+                if key in REF_MAP_KEYS and isinstance(value, dict):
+                    for name, item in list(value.items()):
+                        value[name] = fix(item)
+                    continue
+                node[key] = fix(value)
+        elif isinstance(node, list):
+            for index, value in enumerate(node):
+                node[index] = fix(value)
+        return node
+
+    fix(spec)
+    return sorted(dangling)
+
+
 def check_refs(spec: dict) -> None:
     def walk(node):
         if isinstance(node, dict):
@@ -416,9 +505,13 @@ def resolve_base_url(spec: dict, override: str | None = None, *, source: str | N
 
         url = re.sub(r"\{([^{}]+)\}", replace, url).strip()
         if "{" in url or "}" in url:
-            raise SpecError(f"server URL has variables without defaults: {url}")
+            raise SpecError(
+                f"server URL has variables without defaults: {url}; "
+                "give the real one with --base-url"
+            )
         if _is_http_url(source) and not urllib.parse.urlsplit(url).scheme:
-            url = urllib.parse.urljoin(source, url)
+            # An empty URL means the spec's folder, not the spec file itself.
+            url = urllib.parse.urljoin(source, url or ".")
             return url.rstrip("/")
         return url.rstrip("/") if url != "/" else ""
     return ""
@@ -579,7 +672,11 @@ def _swagger_to_openapi(document: dict) -> dict:
     host = original.get("host")
     if isinstance(host, str) and host:
         schemes = original.get("schemes") or ["https"]
-        scheme = schemes[0] if isinstance(schemes, list) and schemes else "https"
+        if not isinstance(schemes, list) or not schemes:
+            schemes = ["https"]
+        # Swagger 2 lists the schemes the API serves; plain http is used only
+        # when it is the only one.
+        scheme = "https" if "https" in schemes else schemes[0]
         base_path = original.get("basePath") or ""
         out["servers"] = [{"url": f"{scheme}://{host}{base_path}"}]
     doc_consumes = original.get("consumes") if isinstance(original.get("consumes"), list) else []

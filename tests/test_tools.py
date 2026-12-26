@@ -1,6 +1,7 @@
 import pytest
 
 from mcpforge.errors import SpecError
+from mcpforge.schema import validate
 from mcpforge.spec import load_spec, normalize_spec
 from mcpforge.tools import build_catalog, sanitize_text
 
@@ -61,7 +62,8 @@ def test_widgets_annotations_and_schemas(widgets_catalog):
     assert list_tool.input_schema["properties"]["limit"]["type"] == "integer"
     assert list_tool.input_schema["properties"]["color"]["enum"] == ["red", "green", "blue"]
     assert list_tool.body_arg is None
-    assert list_tool.output_schema["$ref"] == "#/$defs/WidgetList"
+    assert list_tool.output_schema["type"] == "object"
+    assert "WidgetList" in list_tool.output_schema["$defs"]
     assert "Widget" in list_tool.output_schema["$defs"]
     assert list_tool.to_mcp()["outputSchema"] == list_tool.output_schema
 
@@ -73,7 +75,7 @@ def test_widgets_annotations_and_schemas(widgets_catalog):
     assert create_tool.input_schema["required"] == ["body"]
     assert create_tool.input_schema["properties"]["body"]["$ref"] == "#/$defs/WidgetInput"
     assert "WidgetInput" in create_tool.input_schema["$defs"]
-    assert create_tool.output_schema["$ref"] == "#/$defs/Widget"
+    assert create_tool.output_schema["type"] == "object"
     assert create_tool.annotations["readOnlyHint"] is False
     assert create_tool.annotations["destructiveHint"] is True
     assert create_tool.annotations["idempotentHint"] is False
@@ -432,3 +434,63 @@ def test_large_output_schema_is_enforced_but_not_advertised():
     assert "outputSchema" not in big_tool.to_mcp()
     assert small_tool.to_mcp()["outputSchema"] == {"type": "object"}
     assert any(w.startswith("1 tools have an outputSchema over 64 KiB") and w.endswith(": big") for w in catalog.warnings)
+
+
+def _spec_returning(schema, components=None):
+    op = {"operationId": "op", "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": schema}}}}}
+    spec = minimal_spec({"/op": {"get": op}})
+    if components:
+        spec["components"] = {"schemas": components}
+    return spec
+
+
+def test_output_schema_root_ref_is_inlined_so_clients_see_type_object():
+    # Official MCP clients reject the whole tools/list when an outputSchema
+    # does not say "type": "object" at its root.
+    node = {"type": "object", "properties": {"next": {"$ref": "#/components/schemas/Node"}}}
+    components = {"Node": node, "Alias": {"$ref": "#/components/schemas/Node"}}
+    for name in ("Node", "Alias"):
+        spec = _spec_returning({"$ref": f"#/components/schemas/{name}"}, components)
+        tool = build_catalog(spec, "https://api.example.com").get("op")
+        schema = tool.to_mcp()["outputSchema"]
+        assert schema["type"] == "object" and "$ref" not in schema
+        assert schema["$defs"]["Node"]["type"] == "object"
+        assert validate({"next": {"next": {}}}, schema, root=schema) == []
+        assert validate({"next": {"next": 1}}, schema, root=schema) != []
+
+
+def test_non_object_output_schema_is_enforced_but_not_advertised():
+    schemas = [
+        {"type": "array", "items": {"type": "integer"}},
+        {"type": "string"},
+        {"oneOf": [{"type": "object"}, {"type": "array"}]},
+    ]
+    for schema in schemas:
+        catalog = build_catalog(_spec_returning(schema), "https://api.example.com")
+        tool = catalog.get("op")
+        assert tool.output_schema is not None
+        assert "outputSchema" not in tool.to_mcp()
+        assert not any("64 KiB" in w for w in catalog.warnings)
+
+
+def test_checks_stricter_in_clients_are_dropped_from_output_schemas_only():
+    rate = {"type": "number", "multipleOf": 0.00001}
+    date = {"type": "string", "format": "date-time"}
+    schema = {
+        "type": "object",
+        "properties": {"rate": rate, "count": {"type": "integer", "multipleOf": 5}, "multipleOf": rate, "format": date},
+    }
+    spec = _spec_returning(schema)
+    spec["paths"]["/op"]["get"]["parameters"] = [
+        {"name": "step", "in": "query", "schema": {"type": "number", "multipleOf": 0.5}},
+        {"name": "since", "in": "query", "schema": date},
+    ]
+    tool = build_catalog(spec, "https://api.example.com").get("op")
+    assert tool.output_schema["properties"] == {
+        "rate": {"type": "number"},
+        "count": {"type": "integer", "multipleOf": 5},
+        "multipleOf": {"type": "number"},
+        "format": {"type": "string"},
+    }
+    assert tool.input_schema["properties"]["step"]["multipleOf"] == 0.5
+    assert tool.input_schema["properties"]["since"]["format"] == "date-time"

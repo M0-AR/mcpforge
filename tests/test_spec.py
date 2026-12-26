@@ -42,6 +42,13 @@ def test_parse_json_and_yaml():
     assert parse_spec_text(text)["info"]["title"] == "Y"
 
 
+def test_parse_yaml_bare_equals_sign():
+    # YAML 1.1 reads a plain "=" as the "value" tag; Zendesk's spec has it.
+    pytest.importorskip("yaml")
+    text = "openapi: 3.0.3\ninfo:\n  title: Z\n  version: '1'\npaths: {}\nx-example:\n  - change: =\n"
+    assert parse_spec_text(text)["x-example"] == [{"change": "="}]
+
+
 def test_parse_errors():
     with pytest.raises(SpecError):
         parse_spec_text("[]")
@@ -134,6 +141,28 @@ def test_check_refs_rejects_external_and_missing():
     doc["paths"]["/x"]["get"]["responses"]["200"]["$ref"] = "#/missing"
     with pytest.raises(SpecError):
         check_refs(doc)
+
+
+def test_normalize_relaxes_a_dangling_local_ref_and_warns():
+    # NASA TechPort's spec has one typo'd $ref; the other 101 tools must still work.
+    from mcpforge.tools import build_catalog
+
+    doc = minimal_openapi()
+    doc["paths"]["/items"]["get"]["responses"]["200"]["content"] = {
+        "application/json": {
+            "schema": {"type": "object", "properties": {"e": {"$ref": "#/components/schemas/enum"}}}
+        }
+    }
+    doc["paths"]["/other"] = {"get": {"operationId": "other", "responses": {"200": {"description": "ok"}}}}
+    doc["components"] = {"schemas": {"enums": {"type": "string"}}}
+    spec, _ = normalize_spec(doc)
+    props = spec["paths"]["/items"]["get"]["responses"]["200"]["content"]["application/json"]["schema"]["properties"]
+    assert props["e"] == {}
+    catalog = build_catalog(spec, "https://api.example.com/v1")
+    assert [t.name for t in catalog.tools] == ["list_items", "other"]
+    assert any("#/components/schemas/enum" in w for w in catalog.warnings)
+    with pytest.raises(SpecError):
+        normalize_spec({**minimal_openapi(), "x": {"$ref": "other.json#/r"}, "paths": {"/a": {"$ref": "other.json#/p"}}})
 
 
 def test_check_refs_ignores_ref_named_properties_and_literals():
@@ -337,6 +366,18 @@ def test_swagger_security_flows_and_refs():
     assert flow["tokenUrl"] == "https://auth.example.com/t"
 
 
+def test_swagger_prefers_https_when_both_schemes_are_listed():
+    # The NYT Article Search spec lists ["http", "https"]; plain http is refused
+    # by default, so http must be chosen only when it is the only scheme.
+    doc = swagger_document()
+    doc["schemes"] = ["http", "https"]
+    assert normalize_spec(doc)[1] == "https://legacy.example.com/api"
+    doc["schemes"] = ["http"]
+    assert normalize_spec(doc)[1] == "http://legacy.example.com/api"
+    doc["schemes"] = "https"
+    assert normalize_spec(doc)[1] == "https://legacy.example.com/api"
+
+
 def test_swagger_without_host_has_no_base():
     doc = swagger_document()
     del doc["host"]
@@ -406,7 +447,8 @@ def test_swagger_builds_catalog():
     get_tool = catalog.get("get_widget")
     assert [param.arg for param in get_tool.params] == ["id", "tags"]
     assert get_tool.params[1].explode is True
-    assert get_tool.output_schema["$ref"] == "#/$defs/Widget"
+    assert get_tool.output_schema["type"] == "object"
+    assert "Widget" in get_tool.output_schema["$defs"]
 
 
 def test_load_spec_from_http_limits_and_utf8(tmp_path):
@@ -421,6 +463,8 @@ def test_load_spec_from_http_limits_and_utf8(tmp_path):
                 "/bad": (200, b"\xff\xfe\x00"),
             }
             status, body = routes.get(self.path, (404, b"{}"))
+            if self.headers["User-Agent"] == "mcpforge":
+                status = 403  # AlphaFold DB blocks a client name without a version
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
@@ -449,6 +493,61 @@ def test_load_spec_from_http_limits_and_utf8(tmp_path):
     invalid.write_bytes(b"\xff\xfe")
     with pytest.raises(SpecError, match="not valid UTF-8"):
         load_spec(str(invalid))
+
+
+def test_load_spec_from_url_retries_after_429(monkeypatch):
+    hits = {"n": 0}
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):
+            return
+
+        def do_GET(self):
+            hits["n"] += 1
+            if self.path == "/limited" and hits["n"] == 1:
+                status, body = 429, b"slow down"
+            elif self.path == "/limited":
+                status, body = 200, json.dumps(minimal_openapi()).encode()
+            else:
+                status, body = 429, b"slow down"
+            self.send_response(status)
+            self.send_header("Retry-After", "0")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    try:
+        assert load_spec(base + "/limited")["openapi"] == "3.0.3"
+        assert hits["n"] == 2
+        hits["n"] = 0
+        with pytest.raises(SpecError, match="429"):
+            load_spec(base + "/always")
+        assert hits["n"] == 3
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
+def test_server_variable_without_default_names_base_url():
+    # Auth0's spec: https://{TENANT}.auth0.com/api/v2 with no default tenant.
+    doc = {**minimal_openapi(), "servers": [{"url": "https://{TENANT}.auth0.com/api/v2"}]}
+    with pytest.raises(SpecError, match="--base-url"):
+        normalize_spec(doc)
+    assert normalize_spec(doc, "https://samples.auth0.com/api/v2")[1] == "https://samples.auth0.com/api/v2"
+
+
+def test_retry_after_seconds():
+    from mcpforge.spec import _retry_after_seconds
+
+    assert _retry_after_seconds("5", 1) == 5.0
+    assert _retry_after_seconds("999", 1) == 30.0
+    assert _retry_after_seconds("Wed, 21 Oct 2026 07:28:00 GMT", 2) == 4.0
+    assert _retry_after_seconds(None, 1) == 2.0
 
 
 def test_parse_yaml_without_dependency(monkeypatch):
@@ -720,6 +819,7 @@ def test_split_spec_refs_may_not_leave_the_spec_folder(tmp_path):
 
 def test_split_spec_from_url_stays_on_the_same_origin(monkeypatch):
     from mcpforge import spec as spec_module
+    from mcpforge.tools import build_catalog
 
     files = {
         "https://specs.example.com/v1/api.json": {
@@ -741,9 +841,32 @@ def test_split_spec_from_url_stays_on_the_same_origin(monkeypatch):
     document = load_spec("https://specs.example.com/v1/api.json")
     assert fetched == ["https://specs.example.com/v1/api.json", "https://specs.example.com/v1/paths/a.json"]
     assert document["paths"]["/a"] == {"$ref": "#/x-mcpforge-external/d0"}
-    files["https://specs.example.com/v1/api.json"]["paths"]["/b"] = {"$ref": "https://evil.example.net/p.json"}
-    with pytest.raises(SpecError, match="leaves the spec's origin"):
-        load_spec("https://specs.example.com/v1/api.json")
+    # Another website is never fetched: that part is ignored with a warning and
+    # the rest of the API still works (Canada's weather API, USGS Landsat).
+    root = files["https://specs.example.com/v1/api.json"]
+    root["paths"]["/b"] = {"$ref": "https://evil.example.net/p.json"}
+    root["paths"]["/c"] = {
+        "get": {
+            "operationId": "getC",
+            "parameters": [{"$ref": "//evil.example.net/p.yaml#/sortby"}, {"name": "q", "in": "query"}],
+            "responses": {"200": {"description": "ok"}, "400": {"$ref": "https://evil.example.net/e.yaml"}},
+        }
+    }
+    fetched.clear()
+    spec, _ = normalize_spec(load_spec("https://specs.example.com/v1/api.json"), "https://api.example.com")
+    assert not any("evil" in url for url in fetched)
+    catalog = build_catalog(spec, "https://api.example.com")
+    assert [tool.name for tool in catalog.tools] == ["get_a", "get_c"]
+    assert list(catalog.tools[1].input_schema["properties"]) == ["q"]
+    notes = [warning for warning in catalog.warnings if "another website and was not fetched" in warning]
+    assert len(notes) == 3 and "'https://evil.example.net/p.yaml#/sortby'" in notes[2]
+
+
+def test_empty_server_url_means_the_folder_of_the_spec():
+    # data.europa.eu: the spec file's own name must not become part of the API address.
+    document = {"openapi": "3.0.3", "info": {"title": "E", "version": "1"}, "servers": [{"url": ""}], "paths": {}}
+    _, base = normalize_spec(document, source="https://data.example.eu/api/hub/openapi.yaml")
+    assert base == "https://data.example.eu/api/hub"
 
 
 def test_split_spec_shares_the_size_budget(tmp_path):
@@ -796,6 +919,39 @@ def test_bundler_leaves_refs_in_extensions_and_literals_alone(tmp_path):
     assert document["components"]["x-policy"] == {"$ref": "../policies.yaml"}
 
 
+def test_bundler_follows_refs_in_map_entries_named_like_keywords(tmp_path):
+    # Azure ARM specs put the shared error schema under responses."default";
+    # "default" there is a response name, not the literal "default" keyword.
+    spec_dir = tmp_path / "spec"
+    _write_yaml(spec_dir / "common.yaml", {"Error": {"type": "object", "properties": {"code": {"type": "string"}}}})
+    _write_yaml(
+        spec_dir / "api.yaml",
+        {
+            "openapi": "3.0.3",
+            "info": {"title": "Arm", "version": "1"},
+            "servers": [{"url": "https://api.example.com"}],
+            "paths": {"/x": {"get": {"responses": {
+                "200": {"description": "ok", "content": {"application/json": {"schema": {
+                    "type": "object", "properties": {"value": {"$ref": "common.yaml#/Error"}}}}}},
+                "default": {"description": "error", "content": {"application/json": {"schema": {"$ref": "common.yaml#/Error"}}}},
+            }}}},
+        },
+    )
+    spec, _ = normalize_spec(load_spec(str(spec_dir / "api.yaml")))
+    responses = spec["paths"]["/x"]["get"]["responses"]
+    assert responses["default"]["content"]["application/json"]["schema"]["$ref"].startswith("#/x-mcpforge-external/")
+    value = responses["200"]["content"]["application/json"]["schema"]["properties"]["value"]
+    assert value["$ref"].startswith("#/x-mcpforge-external/")
+
+
+def test_dangling_ref_under_a_default_response_is_relaxed():
+    doc = minimal_openapi()
+    doc["paths"]["/items"]["get"]["responses"]["default"] = {"$ref": "#/components/responses/400"}
+    spec, _ = normalize_spec(doc)
+    assert spec["paths"]["/items"]["get"]["responses"]["default"] == {}
+    assert spec["x-mcpforge-warnings"]
+
+
 def test_directory_copies_resolve_relative_urls_against_x_origin():
     # APIs.guru serves a copy of OpenFEC's spec; its relative server "/v1"
     # belongs to the origin recorded in info.x-origin, not to the mirror.
@@ -830,3 +986,52 @@ def test_bundler_accepts_yaml_number_keys(tmp_path):
     assert document["paths"]["/communes"]["get"]["responses"][200]["content"]["application/json"]["schema"] == {
         "$ref": "#/x-mcpforge-external/d0/Commune"
     }
+
+
+def test_split_spec_with_more_than_500_files_loads(tmp_path, monkeypatch):
+    # The official Lichess spec is split over 574 files; the old cap of 500
+    # refused it. The cap still stops a runaway spec.
+    import mcpforge.spec as spec_module
+    from mcpforge.tools import build_catalog
+
+    paths = {}
+    for i in range(600):
+        (tmp_path / f"p{i}.yaml").write_text(
+            f"get:\n  operationId: op{i}\n  responses:\n    '200':\n      description: ok\n"
+        )
+        paths[f"/p{i}"] = {"$ref": f"./p{i}.yaml"}
+    root = tmp_path / "openapi.json"
+    root.write_text(json.dumps({"openapi": "3.0.3", "info": {"title": "t", "version": "1"}, "paths": paths}))
+    spec, _ = normalize_spec(load_spec(str(root)))
+    assert len(build_catalog(spec, "https://x.example").tools) == 600
+    monkeypatch.setattr(spec_module, "MAX_EXTERNAL_DOCUMENTS", 100)
+    with pytest.raises(SpecError, match="more than 100 external documents"):
+        load_spec(str(root))
+
+
+def test_a_spec_download_that_is_cut_off_is_fetched_again(monkeypatch):
+    # GitHub's 12 MB spec: a dropped connection was reported as "not valid JSON".
+    body = json.dumps(minimal_openapi()).encode("utf-8")
+    cuts = [len(body) // 2]
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):
+            return
+
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body[: cuts.pop()] if cuts else body)
+
+    monkeypatch.setattr("mcpforge.spec.time.sleep", lambda seconds: None)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        assert load_spec(f"http://127.0.0.1:{server.server_address[1]}/spec")["openapi"] == "3.0.3"
+        assert not cuts
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)

@@ -8,7 +8,7 @@ from typing import Any
 
 from .errors import SpecError
 from .schema import RefCollector
-from .spec import HTTP_METHODS, deref
+from .spec import HTTP_METHODS, WARNINGS_KEY, deref
 
 READ_METHODS = {"get", "head", "options"}
 IDEMPOTENT_METHODS = {"get", "head", "options", "put", "delete"}
@@ -225,6 +225,39 @@ def _select_body(spec: dict, op: dict) -> dict | None:
     }
 
 
+def _inline_root_ref(schema: dict) -> dict:
+    """Replace a ``$ref`` at the root of an output schema with its target.
+
+    MCP clients require ``"type": "object"`` written at the root and reject
+    the whole tools/list otherwise. ``$defs`` stays, so nested refs resolve."""
+    defs = schema.get("$defs", {})
+    seen = set()
+    while isinstance(ref := schema.get("$ref"), str) and ref not in seen:
+        seen.add(ref)
+        target = defs.get(ref.removeprefix("#/$defs/"))
+        if not isinstance(target, dict):
+            break
+        schema = {**target, **{k: v for k, v in schema.items() if k != "$ref"}}
+    return schema
+
+
+def _drop_client_only_checks(node):
+    """Remove output-schema rules that client validators apply more strictly
+    than mcpforge, so a client never refuses a reply mcpforge accepted:
+    ``format`` (APIs send date-times without a time zone) and fractional
+    ``multipleOf`` (float rounding fails 1.0695 against 0.00001)."""
+    if isinstance(node, dict):
+        return {
+            key: _drop_client_only_checks(value)
+            for key, value in node.items()
+            if not (key == "format" and isinstance(value, str))
+            and not (key == "multipleOf" and isinstance(value, float) and not value.is_integer())
+        }
+    if isinstance(node, list):
+        return [_drop_client_only_checks(value) for value in node]
+    return node
+
+
 def _select_output_schema(spec: dict, op: dict) -> dict | None:
     responses = op.get("responses")
     if not isinstance(responses, dict):
@@ -332,7 +365,8 @@ def build_catalog(
         if method not in HTTP_METHODS:
             raise SpecError(f"unsupported HTTP method in --methods: {method}")
     want_tags = {str(t) for t in (tags or []) if str(t)}
-    warnings: list[str] = []
+    spec_warnings = spec.get(WARNINGS_KEY)
+    warnings: list[str] = [str(w) for w in spec_warnings] if isinstance(spec_warnings, list) else []
     selected = []
     paths = spec.get("paths") if isinstance(spec.get("paths"), dict) else {}
     for path, raw_item in paths.items():
@@ -380,7 +414,13 @@ def build_catalog(
             warnings,
         )
         tools.append(binding)
-    hidden = [tool.name for tool in tools if tool.output_schema is not None and not tool.advertise_output_schema]
+    hidden = [
+        tool.name
+        for tool in tools
+        if tool.output_schema is not None
+        and tool.output_schema.get("type") == "object"
+        and not tool.advertise_output_schema
+    ]
     if hidden:
         shown = ", ".join(hidden[:5]) + (f", ... (+{len(hidden) - 5} more)" if len(hidden) > 5 else "")
         warnings.append(
@@ -536,7 +576,7 @@ def _build_binding(
             if output_collector.defs:
                 converted_output = dict(converted_output)
                 converted_output["$defs"] = output_collector.defs
-            output_schema = converted_output
+            output_schema = _drop_client_only_checks(_inline_root_ref(converted_output))
         elif converted_output is True:
             output_schema = {}
     summary = op.get("summary") if isinstance(op.get("summary"), str) else ""
@@ -559,8 +599,10 @@ def _build_binding(
         "openWorldHint": True,
     }
     security = _response_security(spec, op)
+    # MCP allows only object schemas here; others are enforced, not advertised.
     advertise_output = output_schema is None or (
-        len(json.dumps(output_schema, ensure_ascii=False, separators=(",", ":")))
+        output_schema.get("type") == "object"
+        and len(json.dumps(output_schema, ensure_ascii=False, separators=(",", ":")))
         <= MAX_ADVERTISED_OUTPUT_SCHEMA
     )
     return ToolBinding(

@@ -814,3 +814,24 @@ def test_output_schema_warn_mode_passes_drifting_response_with_warning():
         pass
     else:
         raise AssertionError("unknown mode accepted")
+
+
+def test_non_object_json_is_wrapped_in_structured_content():
+    # Official MCP clients refuse a structuredContent that is not an object.
+    schema = {"type": "array", "items": {"type": "integer"}}
+    spec = {
+        "openapi": "3.0.3",
+        "info": {"title": "Lists", "version": "1"},
+        "servers": [{"url": "https://api.example.com"}],
+        "paths": {"/ids": {"get": {"operationId": "ids", "responses": {
+            "200": {"description": "ok", "content": {"application/json": {"schema": schema}}}}}}},
+    }
+    caller = QueueCaller()
+    core = McpServerCore(build_catalog(spec, "https://api.example.com"), caller)
+    caller.push(json_response([1, 2]))
+    result = tool_call(core, "ids", {})[0]["result"]
+    assert result["isError"] is False
+    assert result["structuredContent"] == {"result": [1, 2]}
+    assert json.loads(result["content"][0]["text"]) == [1, 2]
+    caller.push(json_response(["x"]))
+    assert tool_call(core, "ids", {})[0]["result"]["isError"] is True

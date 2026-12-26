@@ -78,6 +78,10 @@ def _clean_text(value: str, limit: int = 1000) -> str:
 
 
 _ECMA_SYNTAX = set("^$\\.*+?()[]{}|/")
+_QUANTIFIER = re.compile(r"\{\d+(?:,\d*)?\}")
+_NAMED_GROUP = re.compile(r"\(\?P?<(?![=!])[^<>]*>")
+# ``(?i)`` and a few more groups exist only in Python.
+_PYTHON_ONLY_GROUP = re.compile(r"\(\?(?!:|=|!|<=|<!)")
 
 
 def portable_pattern(pattern) -> str | None:
@@ -86,9 +90,10 @@ def portable_pattern(pattern) -> str | None:
     Specs often escape characters that need no escape (``\_``, ``\:``,
     ``\-`` outside a class). Python ignores that, but a JavaScript client that
     compiles schemas with the ``u`` flag (as Ajv does) rejects the whole
-    schema. Such escapes are removed; they change no meaning. A pattern Python
-    cannot compile at all (for example ``\p{Print}``) is dropped, since it
-    could not be checked here either.
+    schema. Such escapes are removed; they change no meaning. Literal brackets
+    outside a class (``{org_id}``) are escaped for the same reason. Named
+    groups, which the two spell differently, lose their name. A pattern
+    only one of the two can compile (``\p{Print}``, ``(?i)abc``) is dropped.
     """
     if not isinstance(pattern, str):
         return None
@@ -110,6 +115,18 @@ def portable_pattern(pattern) -> str | None:
             )
             out.append(char + nxt if keep else nxt)
             index += 2
+            continue
+        named = None if in_class else _NAMED_GROUP.match(pattern, index)
+        if named:
+            out.append("(")
+            index = named.end()
+            continue
+        if not in_class and _PYTHON_ONLY_GROUP.match(pattern, index):
+            return None
+        if not in_class and char in "{}]":
+            quantifier = _QUANTIFIER.match(pattern, index)
+            out.append(quantifier.group() if quantifier else "\\" + char)
+            index = quantifier.end() if quantifier else index + 1
             continue
         if char == "[" and not in_class:
             in_class = True
@@ -232,14 +249,14 @@ class RefCollector:
                     out["prefixItems"] = [self.convert(sub) for sub in value]
                     out["items"] = False
             elif key in ("prefixItems", "allOf", "anyOf"):
-                if isinstance(value, list):
+                if isinstance(value, list) and value:
                     out[key] = [self.convert(sub) for sub in value] + out.get(key, [])
             elif key == "oneOf":
                 # OpenAPI authors write oneOf for "one of these shapes", but
                 # JSON Schema ignores format and allows extra properties, so
                 # values often match two branches ("uuid" or "slug": any slug
                 # is also a string). Check "at least one" instead.
-                if isinstance(value, list):
+                if isinstance(value, list) and value:
                     branches = [self.convert(sub) for sub in value]
                     if isinstance(node.get("anyOf"), list):
                         out.setdefault("allOf", []).append({"anyOf": branches})

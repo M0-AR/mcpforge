@@ -187,6 +187,9 @@ class McpServerCore:
             "_meta": self._server_meta(),
         }
         if has_structured:
+            # Clients accept only an object here, so any other JSON is wrapped.
+            if not isinstance(structured_content, dict):
+                structured_content = {"result": structured_content}
             result["structuredContent"] = structured_content
         return result
 

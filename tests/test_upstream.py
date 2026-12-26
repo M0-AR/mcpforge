@@ -896,3 +896,27 @@ def test_slow_drip_response_body_is_cut_off_by_the_timeout(monkeypatch):
 
     assert _read_limited(Quick(), 10_000, 30) == (b"abcd", False)
     assert _read_limited(Quick(), 3, 30) == (b"abc", True)
+
+
+def test_accepts_gzip_for_apis_that_require_it(upstream):
+    # rata.digitraffic.fi answers 406 to a client that does not accept gzip.
+    tool = tool_for(upstream.base_url, "/gzip-only")
+    result = execute_tool(tool, {}, local_options())
+    assert result.status == 200
+    assert upstream.records[-1]["headers"]["accept-encoding"] == "gzip, deflate"
+    assert '"compressed": true' in result.text
+
+
+def test_an_answer_that_is_cut_off_is_not_passed_on():
+    import http.client
+    import io
+
+    from mcpforge.upstream import _is_transient, _read_limited
+
+    class Cut(io.BytesIO):
+        length = 7  # bytes http.client still expected when the connection ended
+
+    with pytest.raises(http.client.IncompleteRead) as caught:
+        _read_limited(Cut(b"half an ans"), 1000)
+    assert _is_transient(caught.value)
+    assert _read_limited(Cut(b"x" * 50), 10) == (b"x" * 10, True)
